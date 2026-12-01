@@ -39,7 +39,7 @@ class EquipItemResultTest {
     private final WorldStorage storage = mock(WorldStorage.class);
     private final DefaultFlowRegistry registry = new DefaultFlowRegistry();
     private final GameInfra infra = GameInfra.builder().storage(storage).eventBus(events).build();
-    private final MobileModuleImpl module = new MobileModuleImpl(null, null, events, storage, new GamePlaySettings());
+    private final MobileModuleImpl module = new MobileModuleImpl(null, events, storage, new GamePlaySettings());
 
     private UOPlayer player() {
         var data = new UOMobileData();

@@ -37,7 +37,8 @@ public record ItemTemplate(String name,
                            // Weapon
                            Weapon weapon,
                            String script,
-                           int unitWeight,
+                           // Weight of one unit; null when the template does not declare it
+                           Integer unitWeight,
                            String family,
                            // Raw material
                            Material material,
@@ -79,7 +80,7 @@ public record ItemTemplate(String name,
             @JsonProperty("mountName") String mountName,
             @JsonProperty("weapon") Weapon weapon,
             @JsonProperty("script") String script,
-            @JsonProperty("unitWeight") int unitWeight,
+            @JsonProperty("unitWeight") Integer unitWeight,
             @JsonProperty("family") String family,
             @JsonProperty("material") Material material,
             @JsonProperty("resistances") ItemResistances resistances,
@@ -96,8 +97,8 @@ public record ItemTemplate(String name,
                         String mountName, Weapon weapon, String script, int unitWeight, String family,
                         Material material, ItemResistances resistances) {
         this(name, displayName, layer, modelId, movable, hue, stockType, basePrice,
-                flags, attr, containerGumpId, mountName, weapon, script, unitWeight, family, material,
-                resistances, false);
+                flags, attr, containerGumpId, mountName, weapon, script, Integer.valueOf(unitWeight), family,
+                material, resistances, false);
     }
 
     /** Creates a template without resistance contributions. */
@@ -183,7 +184,7 @@ public record ItemTemplate(String name,
         data.setPersistentAttrMap(new DefaultAttributeMap(attr));
         data.setLayer(layer);
         data.setAmount(1);
-        data.setUnitWeight(unitWeight);
+        data.setUnitWeight(unitWeight == null ? 0 : unitWeight);
         data.setMaterial(itemMaterial());
         data.setResistances(resistances);
         data.setHue(hue);

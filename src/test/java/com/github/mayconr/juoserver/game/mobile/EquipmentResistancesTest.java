@@ -52,7 +52,7 @@ import static org.mockito.ArgumentMatchers.any;
 class EquipmentResistancesTest {
     private final EventBus events = mock(EventBus.class);
     private final WorldStorage storage = mock(WorldStorage.class, RETURNS_DEEP_STUBS);
-    private final WorldMobile mobiles = new MobileModuleImpl(null, null, events, storage, new GamePlaySettings());
+    private final WorldMobile mobiles = new MobileModuleImpl(null, events, storage, new GamePlaySettings());
     private final GameInfra infra = GameInfra.builder().storage(storage).eventBus(events).build();
 
     @Test
@@ -245,7 +245,7 @@ class EquipmentResistancesTest {
     void configuredLimitsApplyToAllResistanceChannels() {
         var settings = new GamePlaySettings().withMobile(
                 new GamePlaySettings.Mobile("backpack", 2, null, null, 10, 70));
-        WorldMobile configured = new MobileModuleImpl(null, null, events, storage, settings);
+        WorldMobile configured = new MobileModuleImpl(null, events, storage, settings);
         var mobile = new UOMobile(new UOMobileData());
         configured.setResistance(mobile, ResistanceType.PHYSICAL, 0);
         configured.setResistance(mobile, ResistanceType.FIRE, 100);

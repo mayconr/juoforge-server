@@ -15,7 +15,6 @@ import com.github.mayconr.juoserver.game.mobile.flow.setvitals.SetVitalsContext;
 import com.github.mayconr.juoserver.game.mobile.flow.teleport.TeleportContext;
 import com.github.mayconr.juoserver.game.mobile.flow.unequip.UnequipItemContext;
 import com.github.mayconr.juoserver.game.mobile.flow.unmount.UnmountContext;
-import com.github.mayconr.juoserver.game.mobile.npc.NpcDespawnService;
 import com.github.mayconr.juoserver.game.model.AttributeMap;
 import com.github.mayconr.juoserver.game.model.DeathRequest;
 import com.github.mayconr.juoserver.game.model.Direction;
@@ -48,7 +47,6 @@ import java.util.function.Predicate;
 @RequiredArgsConstructor
 public class MobileModuleImpl implements MobileModule {
 
-    private final NpcDespawnService npcDespawnService;
     private final Wallet wallet;
     private final EventBus eventBus;
     private final WorldStorage storage;
@@ -167,11 +165,6 @@ public class MobileModuleImpl implements MobileModule {
     }
 
     @Override
-    public void update(double delta) {
-        npcDespawnService.update(delta);
-    }
-
-    @Override
     public void mount(UOPlayer player, UONpc npc) {
         try {
             var context = new MountContext(player, npc);
@@ -256,11 +249,6 @@ public class MobileModuleImpl implements MobileModule {
         var context = new UnequipItemContext(mobile, item, Objects.requireNonNull(target, "Item target is required"));
         var result = flows.execute(context);
         return !result.flowFailed() && context.isUnequipped();
-    }
-
-    @Override
-    public void scheduleDespawn(UONpc npc, int secs) {
-        npcDespawnService.scheduleDespawn(npc, secs);
     }
 
     @Override

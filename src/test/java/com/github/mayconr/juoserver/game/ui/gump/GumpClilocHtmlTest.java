@@ -1,5 +1,9 @@
 package com.github.mayconr.juoserver.game.ui.gump;
 
+import com.github.mayconr.juoserver.game.ui.gump.layout.Page;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Panel;
+import com.github.mayconr.juoserver.game.ui.gump.render.GumpBuilder;
+import com.github.mayconr.juoserver.game.ui.gump.text.HtmlGump;
 import com.github.mayconr.juoserver.game.model.event.message.MessageContent;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -30,7 +34,7 @@ class GumpClilocHtmlTest {
         html.tooltip("Help");
         args[0] = "changed";
         var builder = new GumpBuilder();
-        new DeclarativeGumpUI(new Page(0).add(new Panel(3000, 200, 100, html).fillChildren())).render(builder);
+        new DeclarativeGumpUI(new Page(0).add(new Panel(3000, 200, 100, html.fill()))).render(builder);
         assertTrue(builder.buildLayout().contains("{xmfhtmltok 10 10 180 80 0 0 0 1042971 @Hello World@}\n{tooltip 1042971 @Help@}"));
         assertEquals(40, html.getPreferredWidth());
         assertEquals(180, html.getWidth());

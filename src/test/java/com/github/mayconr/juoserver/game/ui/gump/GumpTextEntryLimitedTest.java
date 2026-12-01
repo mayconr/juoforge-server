@@ -1,5 +1,10 @@
 package com.github.mayconr.juoserver.game.ui.gump;
 
+import com.github.mayconr.juoserver.game.ui.gump.input.TextField;
+import com.github.mayconr.juoserver.game.ui.gump.layout.LayoutContext;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Page;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Panel;
+import com.github.mayconr.juoserver.game.ui.gump.render.GumpBuilder;
 import com.github.mayconr.juoserver.game.model.event.message.MessageContent;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -32,7 +37,7 @@ class GumpTextEntryLimitedTest {
         var field = DeclarativeGumpUI.TextField(42, 100, 24, MessageContent.localized("initial"), 20);
         field.tooltip(1042971);
         var builder = new GumpBuilder();
-        new DeclarativeGumpUI(new Page(0).add(new Panel(3000, 200, 100, field).fillChildren()))
+        new DeclarativeGumpUI(new Page(0).add(new Panel(3000, 200, 100, field.fill())))
                 .render(builder, message -> "Ol?");
         assertTrue(builder.buildLayout().contains("{textentrylimited 14 14 172 72 0 42 0 20}"));
         assertTrue(builder.buildLayout().contains("{tooltip 1042971}"));

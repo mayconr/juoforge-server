@@ -1,5 +1,12 @@
 package com.github.mayconr.juoserver.game.ui.gump;
 
+import com.github.mayconr.juoserver.game.ui.gump.layout.Column;
+import com.github.mayconr.juoserver.game.ui.gump.layout.LayoutContext;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Page;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Panel;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Row;
+import com.github.mayconr.juoserver.game.ui.gump.render.GumpBuilder;
+import com.github.mayconr.juoserver.game.ui.gump.text.Label;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -26,9 +33,8 @@ class GumpPanelCenterTest {
 
     @Test
     void centersNaturalBoundsOfContainersThatFitTheirChildren() {
-        var column = new Column(10).add(new Label("test")).add(new Label("test"))
-                .fillChildren();
-        var row = new Row(0, List.of(column)).fillChildren();
+        var column = new Column(10).add(new Label("test").fill()).add(new Label("test").fill());
+        var row = new Row(0, List.of(column.fill()));
         assertTrue(render(new Panel(3000, 200, 200, row).center())
                 .contains("{text 86 81 1152 0}"));
         assertEquals(28, row.getWidth());

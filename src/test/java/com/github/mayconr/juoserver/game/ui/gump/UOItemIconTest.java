@@ -1,5 +1,9 @@
 package com.github.mayconr.juoserver.game.ui.gump;
 
+import com.github.mayconr.juoserver.game.ui.gump.image.ItemIcon;
+import com.github.mayconr.juoserver.game.ui.gump.image.UOItemIcon;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Page;
+import com.github.mayconr.juoserver.game.ui.gump.render.GumpBuilder;
 import com.github.mayconr.juoserver.game.model.UOItem;
 import com.github.mayconr.juoserver.infrastructure.datafile.ItemTileInfo;
 import com.github.mayconr.juoserver.infrastructure.datafile.UOFileReader;

@@ -1,5 +1,31 @@
 package com.github.mayconr.juoserver.game.ui.gump;
 
+import com.github.mayconr.juoserver.game.ui.gump.image.Image;
+import com.github.mayconr.juoserver.game.ui.gump.image.ItemIcon;
+import com.github.mayconr.juoserver.game.ui.gump.image.Separator;
+import com.github.mayconr.juoserver.game.ui.gump.image.UOItemIcon;
+import com.github.mayconr.juoserver.game.ui.gump.image.VirtueImage;
+import com.github.mayconr.juoserver.game.ui.gump.input.Button;
+import com.github.mayconr.juoserver.game.ui.gump.input.Checkbox;
+import com.github.mayconr.juoserver.game.ui.gump.input.ItemButton;
+import com.github.mayconr.juoserver.game.ui.gump.input.PageButton;
+import com.github.mayconr.juoserver.game.ui.gump.input.Radio;
+import com.github.mayconr.juoserver.game.ui.gump.input.RadioGroup;
+import com.github.mayconr.juoserver.game.ui.gump.input.TextArea;
+import com.github.mayconr.juoserver.game.ui.gump.input.TextField;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Column;
+import com.github.mayconr.juoserver.game.ui.gump.layout.FormField;
+import com.github.mayconr.juoserver.game.ui.gump.layout.ItemSlot;
+import com.github.mayconr.juoserver.game.ui.gump.layout.LayoutContext;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Page;
+import com.github.mayconr.juoserver.game.ui.gump.layout.PaginatedList;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Panel;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Row;
+import com.github.mayconr.juoserver.game.ui.gump.layout.UIElement;
+import com.github.mayconr.juoserver.game.ui.gump.render.GumpBuilder;
+import com.github.mayconr.juoserver.game.ui.gump.text.GumpText;
+import com.github.mayconr.juoserver.game.ui.gump.text.HtmlGump;
+import com.github.mayconr.juoserver.game.ui.gump.text.Label;
 import com.github.mayconr.juoserver.game.model.UOItem;
 import com.github.mayconr.juoserver.infrastructure.datafile.UOFileReader;
 import com.github.mayconr.juoserver.game.model.event.message.MessageContent;
@@ -57,7 +83,7 @@ public class DeclarativeGumpUI {
             g.noMove();
         }
         for (Page page : pages) {
-            page.layout(new LayoutContext(0, 0, 0, 0));
+            page.layout(LayoutContext.pageRoot());
             page.render(g);
         }
     }

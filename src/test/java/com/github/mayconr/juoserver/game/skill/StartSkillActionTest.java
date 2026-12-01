@@ -49,7 +49,7 @@ import static org.mockito.Mockito.when;
 class StartSkillActionTest {
     private final WorldMessage messages = mock(WorldMessage.class);
     private final WorldInteraction interaction = mock(WorldInteraction.class);
-    private final WorldMobile mobiles = new MobileModuleImpl(null, null, null, null, null);
+    private final WorldMobile mobiles = new MobileModuleImpl(null, null, null, null);
 
     @Test
     void lowerDexterityLengthensAnimationFramesAndSwingDelay() {

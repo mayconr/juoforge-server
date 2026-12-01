@@ -83,6 +83,7 @@ public class UOMobileData extends UOObjectData {
     private BehaviorDefinition behavior;
     private String stockType;
     private List<String> roles;
+    private Personality personality;
 
     // Player
     private UUID accountId;

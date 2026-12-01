@@ -91,7 +91,7 @@ public class AIEngineImpl implements AIEngine {
         sessions.put(id, session);
         aiTypes.put(id, aiType);
 
-        log.info("AI attached [{}] for NPC [{}]", aiType, npc.getName());
+        log.debug("AI attached [{}] for NPC [{}]", aiType, npc.getName());
 
         return (AISession<T>) session;
     }

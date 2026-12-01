@@ -13,7 +13,7 @@ public class PassiveAnimalAIDefinition {
     public static Flow<PassiveAnimalAIContext> build() {
         return FlowFactory.<PassiveAnimalAIContext>builder()
                 .appendGroup("FleeBehavior", fleeBehavior())
-                .step(new WanderStep<>(2.0), context -> context.flee().nearbyPlayer() == null)
+                .step(new WanderStep<>(2.0, 6), context -> context.flee().nearbyPlayer() == null)
                 .build();
     }
 

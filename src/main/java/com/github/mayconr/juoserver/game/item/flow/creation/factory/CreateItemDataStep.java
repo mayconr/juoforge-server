@@ -33,6 +33,7 @@ public class CreateItemDataStep extends AbstractFlowStep<ItemCreationContext> {
         var data = template.toData(serialGenerator.getNextItem());
         applyRequest(data, context.getRequest());
         data.setFlags(withStackable(data.getFlags(), context.isStackable()));
+        data.setUnitWeight(context.getUnitWeight());
 
         context.setData(data);
 

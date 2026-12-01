@@ -1,10 +1,10 @@
 package com.github.mayconr.juoserver.game.npc.ai;
 
-import com.github.mayconr.juoserver.game.mobile.template.NpcAIProfile;
-import com.github.mayconr.juoserver.game.mobile.template.NpcTemplate;
+import com.github.mayconr.juoserver.game.npc.template.NpcTemplate;
 import com.github.mayconr.juoserver.game.model.BehaviorDefinition;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Inline behavior values override one profile, including an explicitly empty speechTriggers list. */
@@ -38,7 +38,9 @@ public final class NpcAIProfileResolver {
                 value(inline == null ? null : inline.activationRadius(), inherited == null ? null : inherited.activationRadius()),
                 value(inline == null ? null : inline.perceptionRadius(), inherited == null ? null : inherited.perceptionRadius()),
                 value(inline == null ? null : inline.speechRadius(), inherited == null ? null : inherited.speechRadius()),
-                value(inline == null ? null : inline.speechTriggers(), inherited == null ? java.util.List.of() : inherited.speechTriggers()));
+                value(inline == null ? null : inline.speechTriggers(), inherited == null ? List.of() : inherited.speechTriggers()),
+                value(inline == null ? null : inline.hawkingMessages(),
+                        inherited == null ? List.of() : inherited.hawkingMessages()));
         if (result.ai() == null || result.ai().isBlank()) {
             throw new IllegalArgumentException("NPC '" + npc.name() + "': AI type is required");
         }

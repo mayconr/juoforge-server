@@ -37,6 +37,28 @@ public class StockEntry {
         currentStock = Math.max(0, currentStock - amount);
     }
 
+    /**
+     * Consumes the amount only when it is fully available, so the stock never goes below zero.
+     *
+     * @return {@code true} when the units were consumed; {@code false} when the amount is not positive or
+     *         exceeds the current stock, leaving the entry unchanged
+     */
+    public synchronized boolean tryConsume(int amount) {
+        if (amount <= 0 || amount > currentStock) return false;
+
+        consumedUnits += amount;
+        currentStock -= amount;
+        return true;
+    }
+
+    /** Returns units taken by {@link #tryConsume(int)} that were not sold, undoing their consumption. */
+    public synchronized void restore(int amount) {
+        if (amount <= 0) return;
+
+        consumedUnits -= amount;
+        currentStock += amount;
+    }
+
     public double getScarcityFactor() {
         if (maxStock == 0) return 1.0;
         return 1.0 - ((double) currentStock / maxStock);

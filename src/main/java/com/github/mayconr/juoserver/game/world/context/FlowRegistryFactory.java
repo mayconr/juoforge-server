@@ -127,7 +127,7 @@ import com.github.mayconr.juoserver.game.mobile.flow.unequip.UnequipItemFlowDefi
 import com.github.mayconr.juoserver.game.mobile.flow.unmount.UnmountContext;
 import com.github.mayconr.juoserver.game.mobile.flow.unmount.UnmountFlowDefinition;
 import com.github.mayconr.juoserver.game.mobile.template.MountTemplate;
-import com.github.mayconr.juoserver.game.mobile.template.NpcTemplate;
+import com.github.mayconr.juoserver.game.npc.template.NpcTemplate;
 import com.github.mayconr.juoserver.game.npc.NpcModule;
 import com.github.mayconr.juoserver.game.npc.flow.creation.NpcCreationContext;
 import com.github.mayconr.juoserver.game.npc.flow.creation.NpcCreationFlowDefinition;
@@ -304,8 +304,8 @@ public class FlowRegistryFactory {
         registry.register(DeletePlayerFlowDefinition.class.getSimpleName(),
                 DeletePlayerFlowDefinition.build(infra.storage()), DeletePlayerContext.class);
         registry.register(VendorPurchaseFlowDefinition.class.getSimpleName(),
-                VendorPurchaseFlowDefinition.build(infra.vendorHandler(), infra.wallet(), modules.item(),
-                        modules.container(), infra.eventBus(), infra.fileReader()),
+                VendorPurchaseFlowDefinition.build(infra.wallet(), modules.item(), modules.container(),
+                        modules.mobile(), infra.eventBus(), infra.fileReader(), modules.message()),
                 VendorPurchaseContext.class);
         registry.register(BeginVendorPurchaseFlowDefinition.class.getSimpleName(),
                 BeginVendorPurchaseFlowDefinition.build(infra.vendorHandler(), infra.eventBus()), BeginVendorPurchaseContext.class);
@@ -341,7 +341,7 @@ public class FlowRegistryFactory {
         registry.register(UnmountFlowDefinition.class.getSimpleName(), UnmountFlowDefinition.build(modules, infra, templates), UnmountContext.class);
         registry.register(MountFlowDefinition.class.getSimpleName(), MountFlowDefinition.build(modules, infra, templates), MountContext.class);
         registry.register(PassiveAnimalAIDefinition.class.getSimpleName(), PassiveAnimalAIDefinition.build(), PassiveAnimalAIContext.class);
-        registry.register(VendorAIDefinition.class.getSimpleName(), VendorAIDefinition.build(), VendorAIContext.class);
+        registry.register(VendorAIDefinition.class.getSimpleName(), VendorAIDefinition.build(infra.fileReader()), VendorAIContext.class);
         registry.register(AggressiveAIDefinition.class.getSimpleName(), AggressiveAIDefinition.build(infra.fileReader()), AggressiveAIContext.class);
         registry.register(SendTargetFlowDefinition.class.getSimpleName(), SendTargetFlowDefinition.build(modules, infra), SendTargetContext.class);
         registry.register(ResolveTargetFlowDefinition.class.getSimpleName(), ResolveTargetFlowDefinition.build(modules, infra), ResolveTargetContext.class);

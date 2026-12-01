@@ -2,16 +2,30 @@
 
 Use components from `com.github.mayconr.juoserver.game.ui.gump` to compose the interface and `world.ui().sendGump(...)` to display it. Examples are method snippets with access to `world`, `player`, and, where indicated, `events`.
 
+## Packages
+
+| Package | Contents |
+|---|---|
+| `gump` | The gump definition (`DeclarativeGumpUI` and its DSL factories), sending, and responses: `GumpSystem`, `GumpHandler`, `GumpContext`. |
+| `gump.layout` | The element contract (`UIElement`, `Sized`, `LayoutContext`, `Alignable`, alignments), fill along axes, and the containers that assign areas: `Page`, `Panel`, `Row`, `Column`, `FormField`, `ItemSlot`, `PaginatedList`. |
+| `gump.text` | Text content: `Label`, `HtmlGump`, and `GumpText`, which keeps the source message for localization. |
+| `gump.image` | Artwork: `Image`, `ItemIcon`, `UOItemIcon`, `VirtueImage`, `Separator`. |
+| `gump.input` | Controls that produce a response: `Button`, `ItemButton`, `PageButton`, `Checkbox`, `Radio`, `RadioGroup`, `TextField`, `TextArea`. |
+| `gump.tooltip` | Tooltip support shared by visual elements: `Tooltipped`, `TooltipElement`. |
+| `gump.render` | Generation of the gump layout commands and texts (`GumpBuilder`) and the ASCII preview (`GumpPreview`). |
+
+A gump is rendered in three passes: `resolveTexts` resolves localized text, `layout` assigns each element its area from the root page down, and `render` writes the commands to the `GumpBuilder`.
+
 ## Sending and handling responses
 
 ```java
-import com.github.mayconr.juoserver.game.ui.gump.Button;
-import com.github.mayconr.juoserver.game.ui.gump.Column;
 import com.github.mayconr.juoserver.game.ui.gump.DeclarativeGumpUI;
-import com.github.mayconr.juoserver.game.ui.gump.Label;
-import com.github.mayconr.juoserver.game.ui.gump.Page;
-import com.github.mayconr.juoserver.game.ui.gump.Panel;
-import com.github.mayconr.juoserver.game.ui.gump.TextField;
+import com.github.mayconr.juoserver.game.ui.gump.input.Button;
+import com.github.mayconr.juoserver.game.ui.gump.input.TextField;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Column;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Page;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Panel;
+import com.github.mayconr.juoserver.game.ui.gump.text.Label;
 import java.util.List;
 
 var input = new TextField(10, 180, 24).maxCharacters(40);
@@ -46,25 +60,30 @@ The field ID (`10`) identifies incoming text; the button ID (`100`) identifies t
 | `Panel` | `new Panel(width, height, content)` or `new Panel(backgroundId, width, height, content)`. |
 | `Row` | `new Row(gap, List.of(...))`: children side by side. |
 | `Column` | `new Column(spacing, List.of(...))` or `.add(element)`: children from top to bottom. |
+
+Use `.horizontalAlignment(HorizontalAlignment.CENTER)` to center children within the available width.
+The other options are `LEFT` (the default) and `RIGHT`. A row aligns its children as a group.
+A column aligns each child individually. Call `.fillWidth()` after setting the alignment when
+the container should take the width assigned by its parent.
 | `FormField` | `stacked(label, field)` puts the label above the field; `inline(label, field)` puts it beside the field. |
 
 ```java
-import com.github.mayconr.juoserver.game.ui.gump.Column;
-import com.github.mayconr.juoserver.game.ui.gump.Label;
-import com.github.mayconr.juoserver.game.ui.gump.Panel;
-import com.github.mayconr.juoserver.game.ui.gump.Row;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Column;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Panel;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Row;
+import com.github.mayconr.juoserver.game.ui.gump.text.Label;
 import java.util.List;
 
-var left = new Column(8, List.of(new Label("A"), new Label("B"))).fillChildren();
-var right = new Column(8, List.of(new Label("C"), new Label("D"))).fillChildren();
-var row = new Row(12, List.of(left, right)).fillChildren();
-var panel = new Panel(3000, 320, 180, row).fillChildren();
+var left = new Column(8, List.of(new Label("A"), new Label("B").fill()));
+var right = new Column(8, List.of(new Label("C"), new Label("D").fill()));
+var row = new Row(12, List.of(left.fill(), right.fill()));
+var panel = new Panel(3000, 320, 180, row.fill());
 ```
 
 - Set the window size on the root panel. A panel with a background subtracts 10 pixels of padding on each side.
-- `Panel.fillChildren()` assigns the inner area to its content. `Row.fillChildren()` divides width among children; `Column.fillChildren()` divides height. Spacing is subtracted before division.
-- `Panel.center()` centers on both axes; `Row.center()` centers horizontally; `Column.center()` centers vertically. On the same component, `fillChildren()` takes precedence over `center()`.
-- Filling is not recursive: configure each container that should distribute space among its children. Native artwork and fonts are not automatically stretched.
+- Call `fillWidth()` or `fillHeight()` on each child that should expand along that axis, or `fill()` to expand along both; `fill()` is equivalent to `fillWidth().fillHeight()`. Along a container's main axis, marked children share the space left after subtracting the other children's preferred sizes and the gaps: the width in a row, the height in a column. Along the other axis, they take the container's full size. Children that do not fill an axis keep their preferred size on it.
+- A panel assigns its inner area to marked content on each filled axis and aligns it on the others. Pages place children at the same origin. At the root of a page, a marked child uses its preferred dimensions because the page has no viewport size.
+- Apply component-specific options such as `center()` before `fill()`, `fillWidth()` or `fillHeight()`. The assigned area controls placement and the dimensions of resizable controls. Native artwork and fonts retain their client-defined size.
 - `center()` aligns content within its area, rather than the window on screen. Containers do not provide general clipping or scrolling.
 - The `Panel` constructor with a background enables resizing by default. The `DeclarativeGumpUI.Panel(backgroundId, width, height, content)` factory disables it; use the overload with `boolean resizable` to choose explicitly.
 
@@ -80,7 +99,7 @@ var panel = new Panel(3000, 320, 180, row).fillChildren();
 `MessageContent` uses server localization; see [shard messages](message-bundles.md). The `HtmlGump` constructor with a cliloc ID uses client localization:
 
 ```java
-import com.github.mayconr.juoserver.game.ui.gump.HtmlGump;
+import com.github.mayconr.juoserver.game.ui.gump.text.HtmlGump;
 
 var plain = new HtmlGump(1051003, 240, 28);
 var colored = new HtmlGump(1051003, 240, 28).color(0x03E0);
@@ -110,8 +129,8 @@ Cliloc `1060658` contains `~1_val~: ~2_val~`, producing `Hello: World`. `.color(
 | `VirtueImage` | `new VirtueImage(graphicId)` or explicit dimensions; supports `hue()`. |
 
 ```java
-import com.github.mayconr.juoserver.game.ui.gump.Image;
-import com.github.mayconr.juoserver.game.ui.gump.ItemIcon;
+import com.github.mayconr.juoserver.game.ui.gump.image.Image;
+import com.github.mayconr.juoserver.game.ui.gump.image.ItemIcon;
 
 var region = new Image(0x006F, 50, 50).cropped(5, 5, 30, 30).partialHue(4);
 var item = new ItemIcon(0x0F61, 82, 46)
@@ -144,8 +163,8 @@ Do not nest `RadioGroup` or reuse a group ID to try to merge separate groups. Ea
 ```java
 import com.github.mayconr.juoserver.game.model.event.message.MessageContent;
 import com.github.mayconr.juoserver.game.ui.gump.DeclarativeGumpUI;
-import com.github.mayconr.juoserver.game.ui.gump.Page;
-import com.github.mayconr.juoserver.game.ui.gump.PaginatedList;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Page;
+import com.github.mayconr.juoserver.game.ui.gump.layout.PaginatedList;
 import java.util.List;
 
 var list = new PaginatedList(List.of(
@@ -169,7 +188,7 @@ for (int index = 1; index <= list.pageCount(); index++) {
 Components implementing `Tooltipped` provide:
 
 ```java
-import com.github.mayconr.juoserver.game.ui.gump.Image;
+import com.github.mayconr.juoserver.game.ui.gump.image.Image;
 
 var image = new Image(0x006F, 50, 50);
 image.tooltip("Hello World");
@@ -185,7 +204,7 @@ Tooltip text and cliloc arguments accept only printable ASCII, without `@`, brac
 
 ```java
 import com.github.mayconr.juoserver.game.model.event.VirtueSelected;
-import com.github.mayconr.juoserver.game.ui.gump.VirtueImage;
+import com.github.mayconr.juoserver.game.ui.gump.image.VirtueImage;
 
 var virtue = new VirtueImage(0x006F);
 // Register once during module initialization.

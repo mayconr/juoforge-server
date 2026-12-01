@@ -5,7 +5,6 @@ import com.github.mayconr.juoserver.game.model.ItemTarget;
 import com.github.mayconr.juoserver.game.model.DeathRequest;
 import com.github.mayconr.juoserver.game.model.UOItem;
 import com.github.mayconr.juoserver.game.model.UOMobile;
-import com.github.mayconr.juoserver.game.model.UONpc;
 import com.github.mayconr.juoserver.game.model.UOPlayer;
 import com.github.mayconr.juoserver.game.world.WorldModule;
 import com.github.mayconr.juoserver.network.packet.MoveRequest;
@@ -34,9 +33,6 @@ public interface MobileModule extends WorldMobile, WorldModule {
 
     /** Unequips to an orphan target or drops on the ground through the drop flow. */
     boolean unequipItem(UOMobile mobile, UOItem item, ItemTarget target);
-
-    /** Schedules NPC despawn after the given delay in seconds. */
-    void scheduleDespawn(UONpc npc, int secs);
 
     /** Runs the death flow with the victim, killer and cause from the request. */
     void die(DeathRequest request);

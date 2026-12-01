@@ -1,7 +1,7 @@
 package com.github.mayconr.juoserver.game.npc;
 
 import com.github.mayconr.juoserver.game.messaging.MessageModule;
-import com.github.mayconr.juoserver.game.mobile.template.NpcTemplate;
+import com.github.mayconr.juoserver.game.npc.template.NpcTemplate;
 import com.github.mayconr.juoserver.game.model.Location;
 import com.github.mayconr.juoserver.game.model.UOPlayer;
 import com.github.mayconr.juoserver.game.model.event.message.MessageContent;

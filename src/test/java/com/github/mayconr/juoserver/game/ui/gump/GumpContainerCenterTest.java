@@ -1,5 +1,12 @@
 package com.github.mayconr.juoserver.game.ui.gump;
 
+import com.github.mayconr.juoserver.game.ui.gump.layout.Column;
+import com.github.mayconr.juoserver.game.ui.gump.layout.LayoutContext;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Panel;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Row;
+import com.github.mayconr.juoserver.game.ui.gump.layout.UIElement;
+import com.github.mayconr.juoserver.game.ui.gump.render.GumpBuilder;
+import com.github.mayconr.juoserver.game.ui.gump.text.Label;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -42,29 +49,21 @@ class GumpContainerCenterTest {
     }
 
     @Test
-    void fitOverridesCenterRegardlessOfCallOrder() {
-        for (var row : List.of(
-                new Row(0, List.of(new Label("test"))).fillChildren().center(),
-                new Row(0, List.of(new Label("test"))).center().fillChildren())) {
-            var parent = new Panel(100, 100, row).fillChildren();
-            assertTrue(render(parent, 0, 0).contains("{text 10 20 1152 0}"));
-        }
-        for (var column : List.of(
-                new Column(0).add(new Label("test")).fillChildren().center(),
-                new Column(0).add(new Label("test")).center().fillChildren())) {
-            var parent = new Panel(100, 100, column).fillChildren();
-            assertTrue(render(parent, 0, 0).contains("{text 10 20 1152 0}"));
-        }
+    void filledChildrenUseTheWholeAreaOfCenteredSequences() {
+        var row = new Row(0, List.of(new Label("test").fill())).center();
+        var column = new Column(0).add(new Label("test").fill()).center();
+        assertTrue(render(new Panel(100, 100, row.fill()), 0, 0).contains("{text 10 20 1152 0}"));
+        assertTrue(render(new Panel(100, 100, column.fill()), 0, 0).contains("{text 10 20 1152 0}"));
     }
 
     @Test
     void combinesWithParentFitAndNestedCentering() {
         var column = new Column(0).add(new Label("test")).center();
         var row = new Row(0, List.of(column)).center();
-        var parent = new Panel(100, 100, row).fillChildren();
+        var parent = new Panel(100, 100, row.fill());
         assertTrue(render(parent, 0, 0).contains("{text 46 63 1152 0}"));
         var fullColumn = new Column(0).add(new Label("test")).center();
-        assertTrue(render(new Panel(100, 100, fullColumn).fillChildren(), 0, 0)
+        assertTrue(render(new Panel(100, 100, fullColumn.fill()), 0, 0)
                 .contains("{text 10 63 1152 0}"));
     }
 }

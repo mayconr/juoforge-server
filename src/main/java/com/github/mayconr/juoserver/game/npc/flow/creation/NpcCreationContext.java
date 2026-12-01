@@ -1,7 +1,7 @@
 package com.github.mayconr.juoserver.game.npc.flow.creation;
 
 import com.github.mayconr.juoserver.game.npc.NpcRequester;
-import com.github.mayconr.juoserver.game.mobile.template.NpcTemplate;
+import com.github.mayconr.juoserver.game.npc.template.NpcTemplate;
 import com.github.mayconr.juoserver.game.npc.stats.NpcStats;
 import com.github.mayconr.juoserver.game.model.Layer;
 import com.github.mayconr.juoserver.game.model.BehaviorDefinition;

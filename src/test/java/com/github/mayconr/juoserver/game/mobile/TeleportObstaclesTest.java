@@ -33,7 +33,7 @@ class TeleportObstaclesTest {
     private final WorldStorage storage = mock(WorldStorage.class);
     private final UOPlayer player = mock(UOPlayer.class);
     private final PointInTheWorld destination = new PointInTheWorld(10, 10, 0);
-    private final MobileModuleImpl module = new MobileModuleImpl(null, null, events, storage, new GamePlaySettings());
+    private final MobileModuleImpl module = new MobileModuleImpl(null, events, storage, new GamePlaySettings());
 
     @BeforeEach
     void setUp() {

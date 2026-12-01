@@ -15,8 +15,8 @@ import com.github.mayconr.juoserver.game.item.ItemModuleImpl;
 import com.github.mayconr.juoserver.game.item.flow.creation.ItemCreationContext;
 import com.github.mayconr.juoserver.game.item.flow.creation.ItemCreationFlowDefinition;
 import com.github.mayconr.juoserver.game.item.template.ItemTemplate;
-import com.github.mayconr.juoserver.game.mobile.template.NpcStatProfile;
-import com.github.mayconr.juoserver.game.mobile.template.NpcTemplate;
+import com.github.mayconr.juoserver.game.npc.stats.NpcStatProfile;
+import com.github.mayconr.juoserver.game.npc.template.NpcTemplate;
 import com.github.mayconr.juoserver.game.model.*;
 import com.github.mayconr.juoserver.game.npc.NpcModuleImpl;
 import com.github.mayconr.juoserver.game.npc.NpcRequester;
@@ -108,15 +108,15 @@ class NpcEquipmentPersistenceTest {
         registry.register("equip-item", EquipItemFlowDefinition.build(infra, mock(WorldMobile.class)), EquipItemContext.class);
         registry.register("create-npc", NpcCreationFlowDefinition.build(
                 GameModules.builder().item(itemModule).ai(mock(AIModule.class)).build(), infra, templates), NpcCreationContext.class);
-        var npcModule = new NpcModuleImpl();
+        var npcModule = new NpcModuleImpl(storage.items());
         npcModule.initialize(context);
 
         var npc = npcModule.createNpc(new NpcRequester.AsyncProcess("test"), "guard", mock(Location.class));
         assertNotNull(npc);
         var equipment = Map.copyOf(npc.getEquippedItems());
         assertEquals(equipped ? 2 : 0, equipment.size());
-        storage.saveMobiles().join();
-        storage.saveItems().join();
+        storage.mobiles().save().join();
+        storage.items().save().join();
         assertEquals(equipment.size(), savedItems.size());
         for (var item : savedItems.values()) {
             assertEquals(ItemLocationType.EQUIPPED, item.getLocationType());
@@ -124,9 +124,7 @@ class NpcEquipmentPersistenceTest {
             assertNull(item.getContainerSerialId());
         }
 
-        // Discard live state; a fresh cache must reconstruct the association from saved DTOs.
-        equipment.values().forEach(serial -> storage.getItem(serial).orElseThrow().setCurrentLocation(ItemLocation.orphan()));
-        npc.getEquippedItems().clear();
+        // A fresh cache must reconstruct the association from saved DTOs.
         if (!startup) {
             when(mobiles.findAllNpcs()).thenReturn(CompletableFuture.completedFuture(List.of()));
         }
@@ -135,14 +133,14 @@ class NpcEquipmentPersistenceTest {
         assertTrue(initial.items().isEmpty(), "Equipment must not reload as ground items");
         UOMobile reloaded;
         if (startup) {
-            reloaded = reloadedStorage.getMobile(npc.getSerialId()).orElseThrow();
+            reloaded = reloadedStorage.mobiles().get(npc.getSerialId()).orElseThrow();
         } else {
-            reloaded = reloadedStorage.loadMobile(npc.getSerialId()).join();
+            reloaded = reloadedStorage.mobiles().load(npc.getSerialId()).join();
         }
         assertNotSame(npc, reloaded);
         assertEquals(equipment, reloaded.getEquippedItems());
         for (var entry : equipment.entrySet()) {
-            var item = reloadedStorage.getItem(entry.getValue()).orElseThrow();
+            var item = reloadedStorage.items().get(entry.getValue()).orElseThrow();
             assertEquals(entry.getKey(), item.getLayer());
             assertEquals(ItemLocation.equipped(reloaded.getSerialId()), item.getCurrentLocation());
             assertEquals(savedItems.get(item.getSerialId()).getModelId(), item.getModelId());
@@ -150,7 +148,7 @@ class NpcEquipmentPersistenceTest {
         }
         if (equipped) {
             assertEquals(equipment.get(Layer.BACKPACK), reloaded.getBackpack());
-            assertInstanceOf(UOContainer.class, reloadedStorage.getItem(reloaded.getBackpack()).orElseThrow());
+            assertInstanceOf(UOContainer.class, reloadedStorage.items().get(reloaded.getBackpack()).orElseThrow());
         }
     }
 
