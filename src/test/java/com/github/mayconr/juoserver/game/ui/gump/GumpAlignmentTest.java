@@ -1,5 +1,15 @@
 package com.github.mayconr.juoserver.game.ui.gump;
 
+import com.github.mayconr.juoserver.game.ui.gump.image.ItemIcon;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Column;
+import com.github.mayconr.juoserver.game.ui.gump.layout.HorizontalAlignment;
+import com.github.mayconr.juoserver.game.ui.gump.layout.LayoutContext;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Panel;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Row;
+import com.github.mayconr.juoserver.game.ui.gump.layout.UIElement;
+import com.github.mayconr.juoserver.game.ui.gump.layout.VerticalAlignment;
+import com.github.mayconr.juoserver.game.ui.gump.render.GumpBuilder;
+import com.github.mayconr.juoserver.game.ui.gump.text.Label;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -20,6 +30,8 @@ class GumpAlignmentTest {
         assertTrue(layout(label.right()).contains("{text 293 93 "));
         assertTrue(layout(label.left()).contains("{text 100 93 "));
         assertTrue(layout(label.center()).contains("{text 196 93 "));
+        assertTrue(layout(label.textAlignHorizontal(HorizontalAlignment.RIGHT)
+                .textAlignVertical(VerticalAlignment.DOWN)).contains("{text 293 136 "));
     }
 
     @Test
@@ -34,7 +46,7 @@ class GumpAlignmentTest {
         var panel = new Panel(200, 100, new Label("A")).center();
         assertTrue(layout(panel.right()).contains("{text 293 93 "));
         assertTrue(layout(panel.left()).contains("{text 100 93 "));
-        assertTrue(layout(panel.fillChildren().right()).contains("{text 100 50 "));
+        assertTrue(layout(new Panel(200, 100, new Label("A").fill()).right()).contains("{text 100 50 "));
     }
 
     @Test
@@ -42,6 +54,7 @@ class GumpAlignmentTest {
         var row = new Row(10, List.of(new Label("A"), new Label("B")));
         assertTrue(layout(row.right()).contains("{text 276 50 "));
         assertTrue(layout(row.left()).contains("{text 100 50 "));
+        assertTrue(layout(row.horizontalAlignment(HorizontalAlignment.CENTER)).contains("{text 188 50 "));
         assertTrue(layout(row.center()).contains("{text 188 93 "));
         assertTrue(layout(row.right()).contains("{text 276 93 "));
     }
@@ -52,6 +65,9 @@ class GumpAlignmentTest {
         String right = layout(column.right());
         assertTrue(right.contains("{text 293 81 "));
         assertTrue(right.contains("{text 279 105 "));
+        String centered = layout(column.horizontalAlignment(HorizontalAlignment.CENTER));
+        assertTrue(centered.contains("{text 196 81 "));
+        assertTrue(centered.contains("{text 189 105 "));
         assertTrue(layout(column.left()).contains("{text 100 81 "));
     }
     @Test
@@ -83,11 +99,11 @@ class GumpAlignmentTest {
 
     @Test
     void filledContainersIgnoreBottomAlignment() {
-        var panel = new Panel(200, 100, new Label("A")).fillChildren().down();
+        var panel = new Panel(200, 100, new Label("A").fill()).down();
         assertTrue(layout(panel).contains("{text 100 50 "));
-        var row = new Row(0, List.of(new Label("A"))).fillChildren().down();
+        var row = new Row(0, List.of(new Label("A").fill())).down();
         assertTrue(layout(row).contains("{text 100 50 "));
-        var column = new Column(0, List.of(new Label("A"))).fillChildren().down();
+        var column = new Column(0, List.of(new Label("A").fill())).down();
         assertTrue(layout(column).contains("{text 100 50 "));
     }
 }

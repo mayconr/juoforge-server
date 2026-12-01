@@ -112,7 +112,7 @@ class PlayerDeathTransferTest {
         var wallet = mock(Wallet.class);
         when(wallet.getBalance(player)).thenAnswer(call -> backpack.getContainerItems().contains(gold.getSerialId())
                 ? gold.getAmount() : 0);
-        var mobile = new MobileModuleImpl(null, wallet, events, storage, new GamePlaySettings());
+        var mobile = new MobileModuleImpl(wallet, events, storage, new GamePlaySettings());
         var goldRegistry = new DefaultFlowRegistry();
         goldRegistry.register("recalculate-gold",
                 RecalculateGoldFlowDefinition.build(wallet, events,

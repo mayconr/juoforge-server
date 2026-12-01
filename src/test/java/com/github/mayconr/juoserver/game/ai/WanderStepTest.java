@@ -6,7 +6,8 @@ import com.github.mayconr.juoserver.game.ai.definition.shared.steps.WanderStep;
 import com.github.mayconr.juoserver.game.model.Direction;
 import com.github.mayconr.juoserver.game.model.UONpc;
 import com.github.mayconr.juoserver.game.world.World;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,10 +15,11 @@ import static org.mockito.Mockito.mock;
 
 class WanderStepTest {
 
-    @Test
-    void changesDirectionWithinSixWalkActions() {
+    @ParameterizedTest
+    @ValueSource(ints = {2, 6})
+    void changesDirectionWithinConfiguredWalkActions(int maxStepsPerDirection) {
         var context = new AIFlowContext(mock(UONpc.class), mock(World.class));
-        var step = new WanderStep<AIFlowContext>(2.0);
+        var step = new WanderStep<AIFlowContext>(2.0, maxStepsPerDirection);
         Direction previous = null;
         int consecutiveSteps = 0;
 
@@ -29,7 +31,7 @@ class WanderStepTest {
             var walk = assertInstanceOf(WalkAction.class, context.actions().poll());
 
             consecutiveSteps = walk.direction() == previous ? consecutiveSteps + 1 : 1;
-            assertTrue(consecutiveSteps <= 6);
+            assertTrue(consecutiveSteps <= maxStepsPerDirection);
             previous = walk.direction();
         }
     }

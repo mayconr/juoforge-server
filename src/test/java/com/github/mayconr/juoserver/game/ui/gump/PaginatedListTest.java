@@ -1,5 +1,9 @@
 package com.github.mayconr.juoserver.game.ui.gump;
 
+import com.github.mayconr.juoserver.game.ui.gump.layout.Page;
+import com.github.mayconr.juoserver.game.ui.gump.layout.PaginatedList;
+import com.github.mayconr.juoserver.game.ui.gump.layout.UIElement;
+import com.github.mayconr.juoserver.game.ui.gump.render.GumpBuilder;
 import com.github.mayconr.juoserver.game.model.event.message.MessageContent;
 import java.util.List;
 import java.util.HashSet;

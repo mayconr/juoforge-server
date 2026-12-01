@@ -5,7 +5,7 @@ import com.github.mayconr.juoserver.game.npc.NpcRequester;
 import lombok.extern.slf4j.Slf4j;
 import com.github.mayconr.juoserver.game.model.event.message.MessageContent;
 import com.github.mayconr.juoserver.game.npc.flow.creation.NpcCreationContext;
-import com.github.mayconr.juoserver.game.mobile.template.NpcTemplate;
+import com.github.mayconr.juoserver.game.npc.template.NpcTemplate;
 import com.github.mayconr.juoserver.infrastructure.flow.AbstractFlowStep;
 import com.github.mayconr.juoserver.infrastructure.flow.StepResult;
 import com.github.mayconr.juoserver.infrastructure.template.TemplateRegistry;

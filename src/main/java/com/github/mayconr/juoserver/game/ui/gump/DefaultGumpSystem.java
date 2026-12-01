@@ -1,5 +1,7 @@
 package com.github.mayconr.juoserver.game.ui.gump;
 
+import com.github.mayconr.juoserver.game.ui.gump.render.GumpBuilder;
+import com.github.mayconr.juoserver.game.ui.gump.render.GumpPreview;
 import com.github.mayconr.juoserver.infrastructure.eventbus.EventBus;
 import com.github.mayconr.juoserver.game.model.UOPlayer;
 import com.github.mayconr.juoserver.game.model.event.GumpSent;

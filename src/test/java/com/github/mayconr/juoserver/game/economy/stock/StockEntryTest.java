@@ -89,4 +89,37 @@ class StockEntryTest {
 
         assertEquals(1.0, stock.getScarcityFactor());
     }
+
+    @Test
+    void tryConsumeTakesUnitsOnlyWhenAvailable() {
+        var stock = new StockEntry(mock(ItemTemplate.class), 10, 1, 3);
+
+        assertTrue(stock.tryConsume(3));
+        assertFalse(stock.tryConsume(1));
+
+        assertEquals(0, stock.getCurrentStock());
+        assertEquals(3, stock.getConsumedUnits());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1, 4})
+    void tryConsumeLeavesStockUnchangedWhenRejected(int amount) {
+        var stock = new StockEntry(mock(ItemTemplate.class), 10, 1, 3);
+
+        assertFalse(stock.tryConsume(amount));
+
+        assertEquals(3, stock.getCurrentStock());
+        assertEquals(0, stock.getConsumedUnits());
+    }
+
+    @Test
+    void restoreUndoesConsumption() {
+        var stock = new StockEntry(mock(ItemTemplate.class), 10, 1, 3);
+        stock.tryConsume(2);
+
+        stock.restore(2);
+
+        assertEquals(3, stock.getCurrentStock());
+        assertEquals(0, stock.getConsumedUnits());
+    }
 }

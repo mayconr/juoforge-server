@@ -24,7 +24,7 @@ class SetMobileStatsFlowTest {
         var ui = mock(UIModule.class);
         var registry = new DefaultFlowRegistry();
         registry.register("set-attribute", SetAttributeFlowDefinition.build(ui), SetAttributeContext.class);
-        var module = new MobileModuleImpl(null, null, null, null, new GamePlaySettings());
+        var module = new MobileModuleImpl(null, null, null, new GamePlaySettings());
         module.initialize(new DefaultModuleContext(new DefaultFlowFacade(registry)));
         if (player) {
             doAnswer(invocation -> {

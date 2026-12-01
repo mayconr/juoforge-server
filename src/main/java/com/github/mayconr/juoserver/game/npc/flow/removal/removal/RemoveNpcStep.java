@@ -16,7 +16,7 @@ public class RemoveNpcStep extends AbstractFlowStep<NpcRemovalContext> {
 
     @Override
     public StepResult execute(NpcRemovalContext context) {
-        storage.deleteMobile(context.getNpc());
+        storage.mobiles().delete(context.getNpc());
         return StepResult.success();
     }
 }

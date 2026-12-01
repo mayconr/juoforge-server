@@ -46,7 +46,7 @@ class UnequipDestinationTest {
     private final WorldStorage storage = mock(WorldStorage.class, RETURNS_DEEP_STUBS);
     private final EventBus events = mock(EventBus.class);
     private final ItemModule items = mock(ItemModule.class);
-    private final MobileModule mobiles = new MobileModuleImpl(null, null, events, storage, new GamePlaySettings());
+    private final MobileModule mobiles = new MobileModuleImpl(null, events, storage, new GamePlaySettings());
     private final GameInfra infra = GameInfra.builder().storage(storage).eventBus(events).build();
 
     @ParameterizedTest

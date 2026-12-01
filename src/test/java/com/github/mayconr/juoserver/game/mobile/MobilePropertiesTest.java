@@ -16,7 +16,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class MobilePropertiesTest {
-    private final WorldMobile mobiles = new MobileModuleImpl(null, null, null, null, new GamePlaySettings());
+    private final WorldMobile mobiles = new MobileModuleImpl(null, null, null, new GamePlaySettings());
 
     @Test
     void persistentAndRuntimePropertiesAreIndependent() {

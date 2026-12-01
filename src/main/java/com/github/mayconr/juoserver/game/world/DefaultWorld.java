@@ -67,9 +67,8 @@ import com.github.mayconr.juoserver.game.messaging.MessageModuleImpl;
 import com.github.mayconr.juoserver.game.messaging.template.MessageStyleTemplate;
 import com.github.mayconr.juoserver.game.mobile.MobileModule;
 import com.github.mayconr.juoserver.game.mobile.MobileModuleImpl;
-import com.github.mayconr.juoserver.game.mobile.npc.NpcDespawnService;
 import com.github.mayconr.juoserver.game.mobile.template.MountTemplate;
-import com.github.mayconr.juoserver.game.mobile.template.NpcTemplate;
+import com.github.mayconr.juoserver.game.npc.template.NpcTemplate;
 import com.github.mayconr.juoserver.game.npc.stats.NpcStatsResolver;
 import com.github.mayconr.juoserver.game.npc.ai.NpcAIProfileResolver;
 import com.github.mayconr.juoserver.game.model.UONpc;
@@ -320,7 +319,8 @@ public class DefaultWorld implements WorldInternal, World {
         this.playerModule = new PlayerModuleImpl(storage, eventBus);
         this.vitalsModule = new VitalsModuleImpl(playerModule);
         initializeCombatModule();
-        initializeMobileModule(wallet);
+        this.npcModule = new NpcModuleImpl(storage.items());
+        this.mobileModule = new MobileModuleImpl(wallet, eventBus, storage, settings);
         initializeInteractionModule();
         this.damageModule = new DamageModuleImpl(eventBus);
         this.temporalModule = new TemporalModuleImpl(storage.properties(), eventBus, settings.temporal());
@@ -335,6 +335,7 @@ public class DefaultWorld implements WorldInternal, World {
         playerModule.update(delta);
         vitalsModule.update(delta);
         mobileModule.update(delta);
+        npcModule.update(delta);
         combatModule.update(delta);
         spellModule.update(delta);
         skillModule.update(delta);
@@ -342,7 +343,6 @@ public class DefaultWorld implements WorldInternal, World {
         itemModule.update(delta);
         containerModule.update(delta);
         temporalModule.update(delta);
-        npcModule.update(delta);
     }
 
     /*
@@ -419,13 +419,6 @@ public class DefaultWorld implements WorldInternal, World {
         var combat = new CombatModuleImpl(settings.player().status(), storage);
         this.combatModule = combat;
         eventBus.register(MobileMoved.class, combat::onMobileMoved);
-    }
-
-    private void initializeMobileModule(Wallet wallet) {
-        this.npcModule = new NpcModuleImpl();
-        final var npcDespawnService = new NpcDespawnService(storage, npcModule);
-
-        this.mobileModule = new MobileModuleImpl(npcDespawnService, wallet, eventBus, storage, settings);
     }
 
     private void initializeInteractionModule() {
@@ -545,7 +538,7 @@ public class DefaultWorld implements WorldInternal, World {
          * ==========
          */
         final var visibilityTransitionService = new VisibilityTransitionServiceImpl(storage, eventBus, settings);
-        final var despawnNpcOnDeath = new DespawnNpcOnDeath(mobileModule, aiModule);
+        final var despawnNpcOnDeath = new DespawnNpcOnDeath(npcModule, aiModule);
 
         eventBus.register(MobileMoved.class, visibilityTransitionService);
         eventBus.register(despawnNpcOnDeath);

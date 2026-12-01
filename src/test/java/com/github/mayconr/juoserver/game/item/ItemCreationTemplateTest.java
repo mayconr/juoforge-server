@@ -47,8 +47,8 @@ class ItemCreationTemplateTest {
         when(containers.getContentsWeight(backpack)).thenReturn(overweight ? 61L : 60L);
         when(mobiles.calculateMaxWeight(mobile)).thenReturn(80);
         var template = mock(ItemTemplate.class);
+        when(template.unitWeight()).thenReturn(5);
         var data = new UOItemData();
-        data.setUnitWeight(5);
         when(template.toData(anyInt())).thenReturn(data);
         var item = mock(UOItem.class);
         when(storage.createItem(data)).thenReturn(item);

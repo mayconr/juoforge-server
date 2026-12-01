@@ -24,6 +24,8 @@ public class ItemCreationContext extends AbstractSyncFlowContext<UOItem> impleme
     private ItemTemplate template;
     /** Whether the template graphic is stackable according to the client tiledata. */
     private boolean stackable;
+    /** Weight of one unit, from the template or, when it declares none, from the client tiledata. */
+    private int unitWeight;
     private UOItemData data;
     private ItemLocation itemLocation;
     private GameEvent event;

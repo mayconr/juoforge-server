@@ -1,7 +1,6 @@
 package com.github.mayconr.juoserver.game.npc.stats;
 
-import com.github.mayconr.juoserver.game.mobile.template.NpcStatProfile;
-import com.github.mayconr.juoserver.game.mobile.template.NpcTemplate;
+import com.github.mayconr.juoserver.game.npc.template.NpcTemplate;
 
 import java.util.Collection;
 import java.util.HashMap;

@@ -16,6 +16,8 @@ import com.github.mayconr.juoserver.game.item.flow.creation.placement.PlaceEquip
 import com.github.mayconr.juoserver.game.item.flow.creation.placement.PlaceGroundItemStep;
 import com.github.mayconr.juoserver.game.item.flow.creation.placement.PlaceOrphanItemStep;
 import com.github.mayconr.juoserver.game.item.flow.creation.template.ResolveItemTileDataStep;
+import com.github.mayconr.juoserver.game.item.flow.creation.template.ResolveItemUnitWeightStep;
+import com.github.mayconr.juoserver.game.item.template.ItemUnitWeightResolver;
 import com.github.mayconr.juoserver.game.item.flow.creation.template.TemplateLoaderStep;
 import com.github.mayconr.juoserver.game.item.flow.creation.validation.ValidateItemAmountStep;
 import com.github.mayconr.juoserver.game.item.flow.creation.validation.ValidateItemCreation;
@@ -47,6 +49,7 @@ public final class ItemCreationFlowDefinition {
                 .step(new ExecuteOptionsStep())
                 .step(new TemplateLoaderStep(templates.itemByName(), templates.itemByModelId()))
                 .step(new ResolveItemTileDataStep(infra.fileReader()))
+                .step(new ResolveItemUnitWeightStep(new ItemUnitWeightResolver(infra.fileReader())))
                 .step(new ValidateItemAmountStep())
                 .step(new CreateItemDataStep(infra.serialGenerator()))
                 .step(new ApplyItemQualityStep())

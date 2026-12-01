@@ -1,5 +1,13 @@
 package com.github.mayconr.juoserver.game.ui.gump;
 
+import com.github.mayconr.juoserver.game.ui.gump.input.Radio;
+import com.github.mayconr.juoserver.game.ui.gump.input.RadioGroup;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Column;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Page;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Panel;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Row;
+import com.github.mayconr.juoserver.game.ui.gump.render.GumpBuilder;
+import com.github.mayconr.juoserver.game.ui.gump.text.Label;
 import com.github.mayconr.juoserver.game.model.event.message.MessageContent;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,10 +48,10 @@ class GumpRadioGroupTest {
 
     @Test
     void preservesFitAndLocalizationInsideGroup() {
-        var content = new Column(0, List.of(new Label(MessageContent.localized("choice")))).fillChildren();
+        var content = new Column(0, List.of(new Label(MessageContent.localized("choice")).fill()));
         var group = new RadioGroup(1, content);
         var builder = new GumpBuilder();
-        new DeclarativeGumpUI(new Page(0).add(new Panel(3000, 200, 200, group).fillChildren()))
+        new DeclarativeGumpUI(new Page(0).add(new Panel(3000, 200, 200, group.fill())))
                 .render(builder, message -> "Translated choice");
         assertEquals(180, group.getWidth());
         assertEquals(180, group.getHeight());

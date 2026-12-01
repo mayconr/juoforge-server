@@ -44,7 +44,7 @@ class ResistanceEventHandlerTest {
                     new SessionPacketWriter(observerChannel, null));
             events.register(MobileResistancesChanged.class, handler::onResistancesChanged);
             events.register(MobileResistancesChanged.class, observer::onResistancesChanged);
-            WorldMobile mobiles = new MobileModuleImpl(null, null, events, null, settings);
+            WorldMobile mobiles = new MobileModuleImpl(null, events, null, settings);
             mobiles.setResistance(player, ResistanceType.PHYSICAL, 5);
             mobiles.setResistance(player, ResistanceType.FIRE, 4);
             mobiles.setResistance(player, ResistanceType.COLD, 3);

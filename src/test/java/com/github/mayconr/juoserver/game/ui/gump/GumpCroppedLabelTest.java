@@ -1,5 +1,10 @@
 package com.github.mayconr.juoserver.game.ui.gump;
 
+import com.github.mayconr.juoserver.game.ui.gump.layout.LayoutContext;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Page;
+import com.github.mayconr.juoserver.game.ui.gump.layout.Panel;
+import com.github.mayconr.juoserver.game.ui.gump.render.GumpBuilder;
+import com.github.mayconr.juoserver.game.ui.gump.text.Label;
 import com.github.mayconr.juoserver.game.model.event.message.MessageContent;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -30,7 +35,7 @@ class GumpCroppedLabelTest {
         var label = new Label(MessageContent.localized("long.text")).cropped(40, 20).center();
         label.tooltip("Full text");
         var builder = new GumpBuilder();
-        new DeclarativeGumpUI(new Page(0).add(new Panel(3000, 100, 60, label).fillChildren()))
+        new DeclarativeGumpUI(new Page(0).add(new Panel(3000, 100, 60, label.fill())))
                 .render(builder, message -> "Translated long text");
         assertTrue(builder.buildLayout().contains("{croppedtext 10 10 80 40 1152 0}\n{tooltip 1042971 @Full text@}"));
         assertEquals(List.of("Translated long text"), builder.buildTexts());
@@ -42,7 +47,7 @@ class GumpCroppedLabelTest {
     void skipsEmptyAllocatedAreas() {
         var builder = new GumpBuilder();
         new DeclarativeGumpUI(new Page(0).add(
-                new Panel(3000, 20, 20, new Label("text").cropped(40, 20)).fillChildren())).render(builder);
+                new Panel(3000, 20, 20, new Label("text").cropped(40, 20).fill()))).render(builder);
         assertTrue(builder.buildTexts().isEmpty());
         assertEquals("{page 0}\n{resizepic 0 0 3000 20 20}\n", builder.buildLayout());
     }

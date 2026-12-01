@@ -15,6 +15,7 @@ public class UONpc extends UOMobile {
     private BehaviorDefinition behavior;
     private String stockType;
     private List<String> roles;
+    private Personality personality;
 
     public UONpc(UOMobileData data) {
         super(data);
@@ -23,6 +24,7 @@ public class UONpc extends UOMobile {
         this.behavior = data.getBehavior();
         this.stockType = data.getStockType();
         this.roles = data.getRoles();
+        this.personality = Personality.orDefault(data.getPersonality());
     }
 
     @Override
@@ -33,5 +35,6 @@ public class UONpc extends UOMobile {
         data.setBehavior(behavior);
         data.setStockType(stockType);
         data.setRoles(roles);
+        data.setPersonality(personality);
     }
 }
