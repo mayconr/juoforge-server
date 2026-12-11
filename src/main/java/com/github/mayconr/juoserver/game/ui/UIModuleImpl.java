@@ -16,7 +16,7 @@ import com.github.mayconr.juoserver.game.ui.flow.singleclick.SingleClickContext;
 import com.github.mayconr.juoserver.game.ui.flow.skill.SkillGumpContext;
 import com.github.mayconr.juoserver.game.ui.flow.status.StatusGumpContext;
 import com.github.mayconr.juoserver.game.ui.flow.tooltip.TooltipContext;
-import com.github.mayconr.juoserver.game.ui.gump.DeclarativeGumpUI;
+import com.github.mayconr.juoserver.game.ui.gump.GumpProvider;
 import com.github.mayconr.juoserver.game.ui.gump.GumpHandler;
 import com.github.mayconr.juoserver.game.ui.gump.GumpSystem;
 import com.github.mayconr.juoserver.game.world.ModuleOperationException;
@@ -204,13 +204,13 @@ public final class UIModuleImpl implements UIModule {
     }
 
     @Override
-    public void sendGump(UOPlayer player, DeclarativeGumpUI gumpUI, GumpHandler handler) {
-        gumpSystem.send(player, gumpUI, handler);
+    public void sendGump(UOPlayer player, GumpProvider provider, GumpHandler handler) {
+        gumpSystem.send(player, provider, handler);
     }
 
     @Override
-    public void sendGump(UOPlayer player, DeclarativeGumpUI gumpUI, GumpHandler handler, double expirationSeconds) {
-        gumpSystem.send(player, gumpUI, handler, expirationSeconds);
+    public void sendGump(UOPlayer player, GumpProvider provider, GumpHandler handler, double expirationSeconds) {
+        gumpSystem.send(player, provider, handler, expirationSeconds);
     }
 
     @Override

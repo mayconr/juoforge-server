@@ -124,14 +124,18 @@ public class Panel extends TooltipElement implements Sized, Alignable {
         layoutWidth = Math.max(0, ctx.width());
         layoutHeight = Math.max(0, ctx.height());
 
-        // padding
-        int padding = gumPicId != null ? 10 : 0;
+        int padding = contentPadding(gumPicId);
 
         LayoutContext inner =
                 ctx.child(x + padding, y + padding,
                         Math.max(0, getWidth() - padding * 2), Math.max(0, getHeight() - padding * 2));
 
         content.layout(contentArea(inner));
+    }
+
+    /** Padding applied to the content of a panel with a background. */
+    public static int contentPadding(Integer graphicId) {
+        return graphicId == null ? 0 : 10;
     }
 
     /** Filled axes take the inner area; the other axes keep the preferred size and follow the alignment. */

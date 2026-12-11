@@ -90,7 +90,7 @@ class GumpVirtueTest {
         var click = response(0x1CD, 7, 0x6F, true);
         system.onGumpSelection(player, click);
         verify(bus, never()).publish(any(VirtueSelected.class));
-        system.send(player, new DeclarativeGumpUI(new Page(0).add(new VirtueImage(0x6F, 50, 50))), handler, 1);
+        system.send(player, GumpProvider.of(new DeclarativeGumpUI(new Page(0).add(new VirtueImage(0x6F, 50, 50)))), handler, 1);
         system.onGumpSelection(player, response(0x1CD, 8, 0x6F, true));
         system.onGumpSelection(player, response(0x1CD, 7, 0x69, true));
         verify(bus, never()).publish(any(VirtueSelected.class));
@@ -117,7 +117,7 @@ class GumpVirtueTest {
         doAnswer(invocation -> { sent.set(invocation.getArgument(0)); return null; })
                 .when(bus).publish(any(GumpSent.class));
         var system = new DefaultGumpSystem(bus, new GamePlaySettings.Ui(), mock(MessageLocalizer.class), clock::get);
-        system.send(player, new DeclarativeGumpUI(new Page(0).add(new VirtueImage(0x6F, 50, 50))), handler);
+        system.send(player, GumpProvider.of(new DeclarativeGumpUI(new Page(0).add(new VirtueImage(0x6F, 50, 50)))), handler);
         system.onGumpSelection(player, response(sent.get().gumpId(), player.getSerialId(), 0, false));
         clock.set(1200);
         system.onGumpSelection(player, response(0x1CD, player.getSerialId(), 0x6F, true));

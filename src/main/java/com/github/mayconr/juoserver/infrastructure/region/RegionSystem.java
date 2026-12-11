@@ -8,6 +8,9 @@ import java.util.Optional;
 
 public interface RegionSystem {
 
+    /** Returns an immutable list of all registered regions, including descendants, ordered by name. */
+    List<RegionNode> listRegions();
+
     Optional<RegionNode> getRegion(String name);
 
     Optional<RegionNode> getRegion(Location location);

@@ -1,15 +1,41 @@
 package com.github.mayconr.juoserver.network.session.handler;
 
-import com.github.mayconr.juoserver.network.session.SessionView;
-import com.github.mayconr.juoserver.network.session.SessionPacketWriter;
-
-import com.github.mayconr.juoserver.game.model.*;
-import com.github.mayconr.juoserver.game.model.event.*;
-import com.github.mayconr.juoserver.network.packet.*;
-import com.github.mayconr.juoserver.game.world.WorldInternal;
-import lombok.extern.slf4j.Slf4j;
-import java.util.List;
 import com.github.mayconr.juoserver.game.GamePlaySettings;
+import com.github.mayconr.juoserver.game.model.GameMath;
+import com.github.mayconr.juoserver.game.model.Location;
+import com.github.mayconr.juoserver.game.model.MobileVisibility;
+import com.github.mayconr.juoserver.game.model.Season;
+import com.github.mayconr.juoserver.game.model.UOItem;
+import com.github.mayconr.juoserver.game.model.UOMobile;
+import com.github.mayconr.juoserver.game.model.UOPlayer;
+import com.github.mayconr.juoserver.game.model.event.MobileEnteredLineOfSight;
+import com.github.mayconr.juoserver.game.model.event.MobileMoveRejected;
+import com.github.mayconr.juoserver.game.model.event.MobileMoveResync;
+import com.github.mayconr.juoserver.game.model.event.MobileMoved;
+import com.github.mayconr.juoserver.game.model.event.NpcCreated;
+import com.github.mayconr.juoserver.game.model.event.NpcRemoved;
+import com.github.mayconr.juoserver.game.model.event.PlayerDeleted;
+import com.github.mayconr.juoserver.game.model.event.PlayerLoggedIn;
+import com.github.mayconr.juoserver.game.model.event.PlayerLoggedOut;
+import com.github.mayconr.juoserver.game.world.WorldInternal;
+import com.github.mayconr.juoserver.network.packet.DeleteObject;
+import com.github.mayconr.juoserver.network.packet.DrawGamePlayer;
+import com.github.mayconr.juoserver.network.packet.DrawMobile;
+import com.github.mayconr.juoserver.network.packet.LoginComplete;
+import com.github.mayconr.juoserver.network.packet.LoginConfirm;
+import com.github.mayconr.juoserver.network.packet.MobileMoving;
+import com.github.mayconr.juoserver.network.packet.MoveReject;
+import com.github.mayconr.juoserver.network.packet.MoveResyncAck;
+import com.github.mayconr.juoserver.network.packet.ObjectInfo;
+import com.github.mayconr.juoserver.network.packet.SeasonalInformation;
+import com.github.mayconr.juoserver.network.packet.SendSkill;
+import com.github.mayconr.juoserver.network.packet.StatusBarInfo;
+import com.github.mayconr.juoserver.network.packet.UpdatePlayer;
+import com.github.mayconr.juoserver.network.session.SessionPacketWriter;
+import com.github.mayconr.juoserver.network.session.SessionView;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.List;
 
 @Slf4j
 public final class WorldViewHandler {
@@ -35,7 +61,7 @@ public final class WorldViewHandler {
         // Case 1: Other mobile moved
         // =========================
         if (!session.isPlayer(mobile)) {
-            handleOtherMobileMovement(mobile);
+            handleOtherMobileMovement(moved);
             return;
         }
 
@@ -45,13 +71,20 @@ public final class WorldViewHandler {
         handlePlayerMovement(moved);
     }
 
-    private void handleOtherMobileMovement(UOMobile mobile) {
-        if (!session.shouldReceiveUpdate(mobile)) {
+    private void handleOtherMobileMovement(MobileMoved moved) {
+        final UOMobile mobile = moved.mobile();
+        if (!session.shouldReceiveUpdate(mobile) || !MobileVisibility.isVisible(mobile)) {
             return;
         }
-        if (!MobileVisibility.isVisible(mobile)) {
+        if (moved.teleport() || !session.isInRange(moved.from())) {
+            drawOtherMobile(mobile);
             return;
         }
+        sendStep(mobile, new MobileMoving(mobile, moved.to(), moved.direction(), moved.running()));
+    }
+
+    /** Draws a mobile the client may not know yet, or that changed location without walking. */
+    private void drawOtherMobile(UOMobile mobile) {
         packetWriter.enqueue(packets -> {
             if (session.shouldReceiveUpdate(mobile) && MobileVisibility.isVisible(mobile)) {
                 packets.writeAndFlush(new DrawMobile(mobile, world.mobile().getEquippedItems(mobile)));
@@ -59,9 +92,21 @@ public final class WorldViewHandler {
         });
     }
 
+    /**
+     * Sends one step built when the event was published. The client animates consecutive steps
+     * and teleports the mobile when a step skips a tile, so every step must keep its own location.
+     */
+    private void sendStep(UOMobile mobile, MobileMoving step) {
+        packetWriter.enqueue(packets -> {
+            if (MobileVisibility.isVisible(mobile)) {
+                packets.writeAndFlush(step);
+            }
+        });
+    }
+
     private void handlePlayerMovement(MobileMoved moved) {
         var player = session.player();
-        var nearbyView = loadNearbyView(player);
+        var nearbyView = moved.teleport() ? loadNearbyView(player) : loadEnteringView(player, moved.from());
 
         // Teleports do not acknowledge a client walk request.
         if (!moved.teleport()) {
@@ -78,17 +123,33 @@ public final class WorldViewHandler {
         }
 
         packetWriter.flush();
-
-        // TODO:
-        // - Send incremental updates instead of full redraw
-        // - Track enter/leave range to avoid resending everything
     }
 
     private NearbyView loadNearbyView(UOPlayer player) {
-        int range = settings.world().visibility().range();
+        int range = visibilityRange();
         return new NearbyView(
                 world.mobile().getMobilesInRange(player, range, MobileVisibility::isVisible),
                 world.item().getItemsInRange(player, range));
+    }
+
+    /**
+     * Loads only what entered the visibility range with the step. Entities already in range at the
+     * origin were sent before and stay known by the client, so resending them would only redraw them.
+     */
+    private NearbyView loadEnteringView(UOPlayer player, Location from) {
+        int range = visibilityRange();
+        var nearbyView = loadNearbyView(player);
+        return new NearbyView(
+                nearbyView.mobiles().stream()
+                        .filter(mobile -> !GameMath.isInRange(from, mobile, range))
+                        .toList(),
+                nearbyView.items().stream()
+                        .filter(item -> !GameMath.isInRange(from, item, range))
+                        .toList());
+    }
+
+    private int visibilityRange() {
+        return settings.world().visibility().range();
     }
 
     /** Writes nearby entities without flushing; the caller owns the surrounding packet sequence. */

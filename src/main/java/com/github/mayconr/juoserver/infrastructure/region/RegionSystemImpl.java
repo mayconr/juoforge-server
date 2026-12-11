@@ -19,6 +19,13 @@ public class RegionSystemImpl implements RegionSystem {
     }
 
     @Override
+    public List<RegionNode> listRegions() {
+        return regions.values().stream()
+                .sorted(Comparator.comparing(RegionNode::getName))
+                .toList();
+    }
+
+    @Override
     public Optional<RegionNode> getRegion(String name) {
         return Optional.ofNullable(regions.get(name));
     }

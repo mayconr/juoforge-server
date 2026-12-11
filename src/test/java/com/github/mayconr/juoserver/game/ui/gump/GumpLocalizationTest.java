@@ -49,13 +49,13 @@ class GumpLocalizationTest {
         var ui = new DeclarativeGumpUI(new Page(0).add(new Panel(5054, 400, 200, column)));
         var player = new UOPlayer(new UOMobileData());
         player.setLocale(ClientLocale.PT_BR);
-        system.send(player, ui, (context, response) -> {});
+        system.send(player, GumpProvider.of(ui), (context, response) -> {});
         var portuguese = sent.getFirst().builtGump();
         assertEquals(List.of("Olá, Ana!", "next", "Enviar", "<b>Bem-vindo</b>", "Name", "Valor inicial"), portuguese.texts);
         assertTrue(portuguese.layout.contains("{text " + (10 + "Olá, Ana!".length() * 7 + 5) + " 10 1152 1}"));
 
         player.setLocale(ClientLocale.EN_US);
-        system.send(player, ui, (context, response) -> {});
+        system.send(player, GumpProvider.of(ui), (context, response) -> {});
         var english = sent.getLast().builtGump();
         assertEquals("Hello, Ana!", english.texts.getFirst());
         assertTrue(english.layout.contains("{text " + (10 + "Hello, Ana!".length() * 7 + 5) + " 10 1152 1}"));
