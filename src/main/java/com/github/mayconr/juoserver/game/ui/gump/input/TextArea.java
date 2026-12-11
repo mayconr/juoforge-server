@@ -13,18 +13,12 @@ public class TextArea extends TooltipElement implements Sized {
     private final int entryId;
     private final int width;
     private final int height;
-    private final int backgroundId;
     private int x, y;
 
     public TextArea(int entryId, int width, int height) {
-        this(entryId, width, height, 3000);
-    }
-
-    public TextArea(int entryId, int width, int height, int backgroundId) {
         this.entryId = entryId;
         this.width = width;
         this.height = height;
-        this.backgroundId = backgroundId;
     }
 
     @Override
@@ -39,7 +33,7 @@ public class TextArea extends TooltipElement implements Sized {
 
     @Override
     public void render(GumpBuilder g) {
-        g.resizePic(x, y, backgroundId, getWidth(), getHeight());
+        g.resizePic(x, y, 3000, getWidth(), getHeight());
         renderTooltip(g);
         g.textEntry(x + 4, y + 4, getWidth() - 8, getHeight() - 8, 0, entryId, -1);
         renderTooltip(g);
