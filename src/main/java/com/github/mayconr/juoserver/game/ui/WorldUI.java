@@ -2,7 +2,7 @@ package com.github.mayconr.juoserver.game.ui;
 
 import com.github.mayconr.juoserver.game.model.UOPlayer;
 import com.github.mayconr.juoserver.game.model.SendSkillType;
-import com.github.mayconr.juoserver.game.ui.gump.DeclarativeGumpUI;
+import com.github.mayconr.juoserver.game.ui.gump.GumpProvider;
 import com.github.mayconr.juoserver.game.ui.gump.GumpHandler;
 
 import java.util.List;
@@ -31,16 +31,16 @@ public interface WorldUI {
     void openPaperdoll(UOPlayer player, int mobileSerial);
 
     /**
-     * Sends a declarative gump to the player and registers its response handler.
+     * Sends a gump to the player and registers its response handler.
      *
      * @param player the player who will receive the gump
-     * @param gumpUI the declarative definition of the gump to display
+     * @param provider the provider for the gump to display
      * @param handler the handler invoked when the player responds to the gump
      */
-    void sendGump(UOPlayer player, DeclarativeGumpUI gumpUI, GumpHandler handler);
+    void sendGump(UOPlayer player, GumpProvider provider, GumpHandler handler);
 
     /** Sends a gump with a finite positive expiration in seconds instead of the default timeout. */
-    void sendGump(UOPlayer player, DeclarativeGumpUI gumpUI, GumpHandler handler, double expirationSeconds);
+    void sendGump(UOPlayer player, GumpProvider provider, GumpHandler handler, double expirationSeconds);
 
     /**
      * Requests that a mobile's skill information be sent to the player using the specified format.

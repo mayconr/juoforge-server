@@ -75,7 +75,10 @@ public class NetworkBootstrap {
                 .channel(NioServerSocketChannel.class)
                 .childHandler(channelInitializer)
                 .option(ChannelOption.SO_BACKLOG, 128)
-                .childOption(ChannelOption.SO_KEEPALIVE, true);
+                .childOption(ChannelOption.SO_KEEPALIVE, true)
+                // Small packets such as movement must leave immediately instead of being coalesced
+                // by Nagle while the client delays its ACKs; bursts make observers skip steps.
+                .childOption(ChannelOption.TCP_NODELAY, true);
 
         return new ServerStartup(serverBootstrap, parentGroup, childGroup, network.host(), network.port());
     }

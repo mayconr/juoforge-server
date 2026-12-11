@@ -49,13 +49,25 @@ class GumpSystemTest {
         var sent = new AtomicReference<GumpSent>();
         doAnswer(invocation -> { sent.set(invocation.getArgument(0)); return null; })
                 .when(bus).publish(any(GumpSent.class));
-        var ui = new DeclarativeGumpUI(new Page(0));
+        var provider = GumpProvider.of(new DeclarativeGumpUI(new Page(0)));
         if (expirationSeconds == null) {
-            gumps.send(player, ui, handler);
+            gumps.send(player, provider, handler);
         } else {
-            new UIModuleImpl(gumps, mock(WorldStorage.class, RETURNS_DEEP_STUBS), mock(EventBus.class), List.of()).sendGump(player, ui, handler, expirationSeconds);
+            uiModule(gumps).sendGump(player, provider, handler, expirationSeconds);
         }
         return sent.get().gumpId();
+    }
+
+    private UIModuleImpl uiModule(DefaultGumpSystem gumps) {
+        return new UIModuleImpl(gumps, mock(WorldStorage.class, RETURNS_DEEP_STUBS), mock(EventBus.class), List.of());
+    }
+
+    @Test
+    void sendsLayoutFromACustomProvider() {
+        uiModule(system).sendGump(player, (builder, resolver) -> builder.page(0), handler);
+
+        verify(bus).publish(argThat(event -> event instanceof GumpSent sent
+                && sent.player() == player && sent.builtGump().layout.contains("{page 0}")));
     }
 
     private GumpSelection response(int id, int serial, String text) {
@@ -141,7 +153,7 @@ class GumpSystemTest {
     @ValueSource(doubles = {0, -1, Double.NaN, Double.POSITIVE_INFINITY, Double.MAX_VALUE})
     void invalidIndividualTimeoutsDoNotRegisterOrSendAGump(double seconds) {
         assertThrows(IllegalArgumentException.class,
-                () -> system.send(player, new DeclarativeGumpUI(new Page(0)), handler, seconds));
+                () -> system.send(player, GumpProvider.of(new DeclarativeGumpUI(new Page(0))), handler, seconds));
         verifyNoInteractions(bus);
         assertNull(player.runtimeAttributes().get(DefaultGumpSystem.PLAYER_GUMP_ID));
     }

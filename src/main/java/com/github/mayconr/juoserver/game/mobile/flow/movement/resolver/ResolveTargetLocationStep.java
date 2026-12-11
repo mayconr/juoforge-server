@@ -20,7 +20,8 @@ public class ResolveTargetLocationStep extends AbstractFlowStep<MovementContext>
         if (mobile.getDirection().equals(direction)) {
             target = new PointInTheWorld(mobile.getX() + direction.getDx(), mobile.getY() + direction.getDy(), mobile.getZ());
         } else {
-            target = mobile;
+            // Snapshot the current location: the event must not follow later steps of the mobile.
+            target = new PointInTheWorld(mobile);
         }
 
         context.setTargetLocation(target);

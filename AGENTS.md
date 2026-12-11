@@ -116,6 +116,41 @@ modules can track dirty objects in the future.
 - When you find existing code that changes an object directly, report it to the user instead of
   keeping or extending that access.
 
+## Session and network layer must not read the world (IMPORTANT — urgent)
+
+> **IMPORTANT:** this rule is a priority and its current violations must be treated with urgency.
+> They block moving game logic off the Netty event loop and already allow inconsistent packets.
+
+The session and network layer (`network.session`, `network.session.handler`, `network.packet`,
+`SessionPacketWriter` and anything running on the channel event loop) only delivers data. It must
+not query or read game state.
+
+- Game logic decides what to send, reads the world and builds each packet with the values of that
+  moment. The session only receives ready packets and writes their bytes to the channel.
+- Code running on the event loop must not call `world`, modules or storage, and must not read
+  `UOObject` instances or their subclasses, such as positions, equipment, items, stats or skills.
+- Outgoing packets must capture their values in the constructor. `writesTo` must only write
+  captured values and must never read a live `UOMobile`, `UOItem`, `Location` or collection.
+  `MobileMoving` is the reference. Reading only an immutable serial is allowed.
+- The declared packet length and the written body must come from the same captured values.
+- Lambdas passed to `SessionPacketWriter.enqueue` or `schedule` must not query the world. Do the
+  queries before enqueuing and capture the results.
+
+Known violations to fix with urgency:
+
+- `NettySessionManager.Event.forSession` runs every session event handler (`WorldViewHandler`,
+  `CombatEventHandler`, `ItemEventHandler`, `PlayerInterfaceHandler`, `ResistanceEventHandler`)
+  on the event loop, and those handlers query the world.
+- Packets that read live state in `writesTo`: `DrawMobile` (also declares a length that depends on
+  item hues read again later), `UpdatePlayer`, `StatusBarInfo`, `ObjectInfo`, `AddItemToContainer`,
+  `AddMultipleItemsToContainer`, `DragItem`, `EquipItem`, `MoveReject`, `OpenPaperdoll`,
+  `SendSkill` and `GraphicalEffectPacket`.
+- `enqueue`/`schedule` lambdas that query the world, such as `getEquippedItems`,
+  `getItemBySerialId`, `getMobilesInRange`, corpse contents and item locations.
+
+When you touch any of this code, fix the violation in the touched code or report it to the user.
+Never add new code that reads the world from the session or the event loop.
+
 ## UOMobile responsibilities
 
 `UOMobile` stores mobile data and provides local data access and manipulation only.

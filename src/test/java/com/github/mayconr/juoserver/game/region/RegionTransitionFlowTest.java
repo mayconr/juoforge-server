@@ -150,7 +150,7 @@ class RegionTransitionFlowTest {
         }).when(player).setLocation(any(Location.class));
         when(regions.getRegion(any(Location.class))).thenAnswer(call ->
                 Optional.of(call.<Location>getArgument(0).getX() == 10 ? first : second));
-        var storage = mock(WorldStorage.class);
+        var storage = mock(WorldStorage.class, RETURNS_DEEP_STUBS);
         var destination = new PointInTheWorld(11, 20, 0);
         if (teleport) {
             var context = TeleportContext.of(player, destination);
@@ -169,6 +169,11 @@ class RegionTransitionFlowTest {
         assertEquals(List.of(new MobileRegionChanged(player, first, second)), changes);
         assertTrue(module.getPlayerSerials(first).isEmpty());
         assertEquals(Set.of(42), module.getPlayerSerials(second));
-        verify(storage).updateMobileLocation(player, new PointInTheWorld(10, 20, 0), destination);
+        var origin = new PointInTheWorld(10, 20, 0);
+        if (teleport) {
+            verify(storage).updateMobileLocation(player, origin, destination);
+        } else {
+            verify(storage.mobiles()).updateLocation(player, origin, destination);
+        }
     }
 }

@@ -84,26 +84,24 @@ public class DefaultGumpSystem implements GumpSystem {
     }
 
     @Override
-    public void send(UOPlayer player, DeclarativeGumpUI gumpUI, GumpHandler handler) {
-        send(player, gumpUI, handler, defaultTimeoutSeconds);
+    public void send(UOPlayer player, GumpProvider provider, GumpHandler handler) {
+        send(player, provider, handler, defaultTimeoutSeconds);
     }
 
     @Override
-    public void send(UOPlayer player, DeclarativeGumpUI gumpUI, GumpHandler handler, double expirationSeconds) {
+    public void send(UOPlayer player, GumpProvider provider, GumpHandler handler, double expirationSeconds) {
         if (!Double.isFinite(expirationSeconds) || expirationSeconds <= 0
                 || expirationSeconds >= Long.MAX_VALUE / 1000.0) {
             throw new IllegalArgumentException("Gump expiration seconds must be finite, positive and fit in milliseconds");
         }
         long timeoutMillis = (long) Math.ceil(expirationSeconds * 1000.0);
         Objects.requireNonNull(player, "Player is required");
-        Objects.requireNonNull(gumpUI, "Gump UI is required");
+        Objects.requireNonNull(provider, "Gump provider is required");
         Objects.requireNonNull(handler, "Gump handler is required");
 
-        // Build the gump
         final var builder = new GumpBuilder();
         var locale = player.getLocale();
-        // Rendering serializes access to the definition's resolved text and layout coordinates.
-        gumpUI.render(builder, content -> switch (content) {
+        provider.render(builder, content -> switch (content) {
             case PlainTextMessageContent plain -> plain.text();
             case LocalizedMessageContent localized -> localizer.localize(localized, locale);
         });

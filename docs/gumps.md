@@ -20,6 +20,7 @@ A gump is rendered in three passes: `resolveTexts` resolves localized text, `lay
 
 ```java
 import com.github.mayconr.juoserver.game.ui.gump.DeclarativeGumpUI;
+import com.github.mayconr.juoserver.game.ui.gump.GumpProvider;
 import com.github.mayconr.juoserver.game.ui.gump.input.Button;
 import com.github.mayconr.juoserver.game.ui.gump.input.TextField;
 import com.github.mayconr.juoserver.game.ui.gump.layout.Column;
@@ -35,7 +36,7 @@ var content = new Column(12, List.of(
 var gump = new DeclarativeGumpUI(
         new Page(0).add(new Panel(3000, 240, 180, content).center())
 );
-world.ui().sendGump(player, gump, (context, selection) -> {
+world.ui().sendGump(player, GumpProvider.of(gump), (context, selection) -> {
     if (selection.getButtonId() != 100) return;
     String name = selection.getTextById(10).trim();
     if (name.isEmpty() || name.length() > 40) return;
@@ -45,7 +46,10 @@ world.ui().sendGump(player, gump, (context, selection) -> {
 
 The field ID (`10`) identifies incoming text; the button ID (`100`) identifies the action. Both are independent of graphic IDs.
 
-- `sendGump(player, gump, handler)` uses the configured timeout, defaulting to 30 seconds. The overload with `expirationSeconds` overrides it per send.
+- `sendGump(player, provider, handler)` uses the configured timeout, defaulting to 30 seconds. The overload with `expirationSeconds` overrides it per send.
+- Use `GumpProvider.of(gump)` for a `DeclarativeGumpUI`. Other providers can supply the layout and text through the same rendering contract.
+- Load a version 1 Gump Designer export with `JsonGumpProvider.fromJson(json)` and pass the result to `sendGump`. The provider compiles the components once. It ignores the export's prompt and uses literal text and HTML.
+- The export omits art dimensions for images and item icons. Images without explicit dimensions reserve no layout space, and item icons use the DSL's default layout size. An explicit `width` and `height` pair can be supplied for either type.
 - `GumpHandler` receives `GumpContext` and the selection. Use `context.player()`, `selection.getButtonId()`, `getTextById(id)`, and `isSwitchChecked(id)`.
 - A regular response can be used only once. Send another gump to continue the flow. Expiration does not visually close the client window.
 - Validate IDs, text, and operation rules in the handler, even when controls impose limits.
