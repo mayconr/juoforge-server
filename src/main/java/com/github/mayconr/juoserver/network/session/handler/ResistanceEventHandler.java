@@ -17,7 +17,7 @@ public final class ResistanceEventHandler {
     public void onResistancesChanged(MobileResistancesChanged event) {
         if (session.isPlayer(event.mobile())) {
             packetWriter.enqueue(packets ->
-                    packets.writeAndFlush(new StatusBarInfo(event.mobile(), session.settings().mobile())));
+                    packets.writeAndFlush(new StatusBarInfo(event.mobile(), session.settings().player().limits())));
         }
     }
 

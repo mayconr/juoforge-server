@@ -12,7 +12,7 @@ class GumpSettingsTest {
     void defaultsToThirtySecondsAndPreservesOverridesWhenSettingsAreCombined() {
         assertEquals(30, new GamePlaySettings().ui().defaultGumpTimeoutSeconds());
         var rules = new GamePlaySettings().withUi(new GamePlaySettings.Ui(45));
-        var updated = rules.withName("test").withSkills(rules.skills()).withMobile(rules.mobile())
+        var updated = rules.withName("test").withMobile(rules.mobile())
                 .withWorld(rules.world()).withClient(rules.client()).withEconomy(rules.economy());
         var cfg = new DefaultWorldConfigurator();
         cfg.gameplaySettings(updated);

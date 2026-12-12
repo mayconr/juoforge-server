@@ -5,7 +5,7 @@ import com.github.mayconr.juoserver.infrastructure.flow.Flow;
 import com.github.mayconr.juoserver.infrastructure.flow.FlowFactory;
 import com.github.mayconr.juoserver.infrastructure.storage.WorldStorage;
 
-/** Alternates the model of a flippable item and refreshes it on the clients that can see it. */
+/** Changes the model of a flippable item and refreshes it on the clients that can see it. */
 public final class FlipItemFlowDefinition {
     private FlipItemFlowDefinition() {
     }

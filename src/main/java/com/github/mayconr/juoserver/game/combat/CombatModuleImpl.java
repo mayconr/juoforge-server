@@ -1,6 +1,6 @@
 package com.github.mayconr.juoserver.game.combat;
 
-import com.github.mayconr.juoserver.game.GamePlaySettings.Player.Status;
+import com.github.mayconr.juoserver.game.GamePlaySettings.Player.Limits;
 import com.github.mayconr.juoserver.game.combat.commands.AttackCommand;
 import com.github.mayconr.juoserver.game.combat.commands.CancelAttackCommand;
 import com.github.mayconr.juoserver.game.combat.commands.CombatCommand;
@@ -31,14 +31,14 @@ public class CombatModuleImpl implements CombatModule {
     private final Map<Integer, AttackCommand> pendingAttacks = new ConcurrentHashMap<>();
     private final Map<Integer, Double> nextSwingAt = new ConcurrentHashMap<>();
     private final CombatSessionRegistry registry = new CombatSessionRegistryImpl();
-    private final Status playerStatus;
+    private final Limits playerLimits;
     private final WorldStorage storage;
 
     private ModuleContext.FlowFacade flows;
     private volatile double elapsedSeconds;
 
-    public CombatModuleImpl(Status playerStatus, WorldStorage storage) {
-        this.playerStatus = Objects.requireNonNull(playerStatus, "Player status settings are required");
+    public CombatModuleImpl(Limits playerLimits, WorldStorage storage) {
+        this.playerLimits = Objects.requireNonNull(playerLimits, "Player limits are required");
         this.storage = Objects.requireNonNull(storage, "World storage is required");
     }
 
@@ -128,7 +128,7 @@ public class CombatModuleImpl implements CombatModule {
             return BASE_SWING_INTERVAL_SECONDS;
         }
         var attacker = session.getAttacker();
-        int maxDexterity = attacker instanceof UOPlayer ? playerStatus.maxDexterity() : MAX_NPC_SWING_DEXTERITY;
+        int maxDexterity = attacker instanceof UOPlayer ? playerLimits.maxDexterity() : MAX_NPC_SWING_DEXTERITY;
         int dexterity = Math.clamp(attacker.getDexterity(), 0, maxDexterity);
         return BASE_SWING_INTERVAL_SECONDS / (1.0 + dexterity / 100.0);
     }

@@ -5,6 +5,11 @@ import com.github.mayconr.juoserver.game.model.UOMobile;
 import com.github.mayconr.juoserver.game.model.UOPlayer;
 
 public interface WorldSkill {
+    enum SkillLimit {
+        MIN,
+        MAX
+    }
+
     /** Persistent player preference for the number of swings per action; defaults to 1. */
     String SWINGS_PROPERTY = "skill.swings";
 
@@ -15,6 +20,9 @@ public interface WorldSkill {
      * The value uses skill points (50.0 means 50.0), not protocol tenths.
      */
     void setSkill(UOPlayer player, int skillId, double value);
+
+    /** Sets every catalog skill to zero or the configured cap, preserving locks and higher individual caps. */
+    void setAllSkills(UOPlayer player, SkillLimit limit);
 
     /**
      * Reserves one action per player. Returns false when the player already has an action.
@@ -40,7 +48,7 @@ public interface WorldSkill {
     void useSkill(UOPlayer player, int skillId);
 
     /**
-     * Attempts to increase a skill through the skill gain flow.
+     * Attempts to increase a player's skill through the skill gain flow. Ignores NPCs.
      *
      * <p><strong>A higher training intensity makes skill progression easier:</strong>
      * it increases the gain chance up to the configured maximum and increases
@@ -51,7 +59,7 @@ public interface WorldSkill {
      * <p>Gains respect the skill's lock and individual cap. Fractional gains
      * accumulate; notification occurs only when the client-visible tenth increases.</p>
      *
-     * @param mobile the mobile whose skill may increase
+     * @param mobile the potential player beneficiary
      * @param skillId the skill identifier
      * @param trainingIntensity the activity's training intensity; higher values favor progression
      * @param context contextual attributes for the gain attempt

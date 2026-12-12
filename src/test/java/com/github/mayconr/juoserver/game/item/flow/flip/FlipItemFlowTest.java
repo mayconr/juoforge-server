@@ -143,7 +143,8 @@ class FlipItemFlowTest {
     }
 
     private StepResult flip() {
-        return FlipItemFlowDefinition.build(storage, events).execute(new FlipItemContext(item));
+        return FlipItemFlowDefinition.build(storage, events)
+                .execute(new FlipItemContext(item, item::setModelId));
     }
 
     private ItemUpdated published() {

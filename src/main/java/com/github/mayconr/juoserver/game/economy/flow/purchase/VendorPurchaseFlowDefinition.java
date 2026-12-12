@@ -23,7 +23,7 @@ public final class VendorPurchaseFlowDefinition {
                                                     WorldMessage messages) {
         return FlowFactory.<VendorPurchaseContext>builder()
                 .step(new ValidateVendorSessionStep())
-                .step(new ResolvePurchaseStep(new ItemUnitWeightResolver(fileReader)))
+                .step(new ResolvePurchaseStep(new ItemUnitWeightResolver()))
                 .step(new ValidatePurchaseStockStep(messages))
                 .step(new ValidateWalletBalanceStep(wallet, messages))
                 .step(new ValidateInventoryCapacityStep(mobiles, containers, messages))

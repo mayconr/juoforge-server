@@ -1,17 +1,19 @@
 package com.github.mayconr.juoserver.game.skill;
 
-import com.github.mayconr.juoserver.game.GamePlaySettings;
+import com.github.mayconr.juoserver.game.GamePlaySettings.Mobile.Skills;
+import com.github.mayconr.juoserver.game.GamePlaySettings.Player.Limits;
 import com.github.mayconr.juoserver.game.model.SkillValue;
 import lombok.RequiredArgsConstructor;
 
 /** Pure gain formulas, independent of flows, randomness and event delivery. */
 @RequiredArgsConstructor
 public final class SkillGainCalculator {
-    private final GamePlaySettings.Skills settings;
+    private final Skills settings;
+    private final Limits limits;
 
     public double calculateChance(SkillValue skill, double trainingIntensity) {
         final var minGainChance = settings.minGainChance();
-        final var maxGainChance = settings.maxGainChance();
+        final var maxGainChance = limits.maxSkillGainChance();
         final var balanceOffset = settings.balanceOffset();
 
         final var rawChance =

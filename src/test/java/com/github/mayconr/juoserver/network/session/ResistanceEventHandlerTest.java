@@ -4,6 +4,8 @@ import com.github.mayconr.juoserver.game.model.ResistanceType;
 import com.github.mayconr.juoserver.game.model.UOMobileData;
 import com.github.mayconr.juoserver.game.mobile.MobileModuleImpl;
 import com.github.mayconr.juoserver.game.GamePlaySettings;
+import com.github.mayconr.juoserver.game.GamePlaySettings.Player;
+import com.github.mayconr.juoserver.game.GamePlaySettings.Player.Limits;
 import com.github.mayconr.juoserver.game.mobile.WorldMobile;
 import com.github.mayconr.juoserver.game.model.Race;
 import com.github.mayconr.juoserver.game.model.Gender;
@@ -35,8 +37,8 @@ class ResistanceEventHandlerTest {
         var channel = new EmbeddedChannel();
         var observerChannel = new EmbeddedChannel();
         try {
-            var settings = new GamePlaySettings().withMobile(new GamePlaySettings.Mobile(
-                    null, null, null, null, 0, 70));
+            var settings = new GamePlaySettings().withPlayer(new Player(
+                    new Limits(null, null, null, null, null, null, 0, 70, null, null)));
             var events = new DefaultEventBus();
             var handler = new ResistanceEventHandler(new SessionView(() -> player, () -> null, settings),
                     new SessionPacketWriter(channel, null));

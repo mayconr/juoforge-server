@@ -29,13 +29,13 @@ public interface WorldMobile {
     /** Atomically computes a property under the mobile monitor; null removes it. */
     <T> T computeProperty(UOMobile mobile, String key, BiFunction<String, T, T> update, boolean runtimeOnly);
 
-    /** Sets a primary attribute and refreshes the player status through UI. */
+    /** Sets a primary attribute, applying the configured maximum and refreshing UI for players. */
     void setAttribute(UOMobile mobile, MobileAttribute attribute, int value);
 
-    /** Sets the maximum and current value of one vital and notifies clients. */
+    /** Sets one vital, applying the configured ceiling for players and notifying clients of the applied values. */
     void setVitals(UOMobile mobile, VitalType type, int max, int value);
 
-    /** Sets one resistance within configured limits and notifies the client on every call. */
+    /** Sets one resistance, applying configured limits to players and publishing changes. */
     void setResistance(UOMobile mobile, ResistanceType type, int value);
 
     /** Adds the item's resistances to the mobile, as when the item becomes equipped. */

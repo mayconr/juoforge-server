@@ -206,7 +206,7 @@ public class ItemModuleImpl implements ItemModule {
             return;
         }
         var result = change.flip()
-                ? flows.execute(new FlipItemContext(item))
+                ? flows.execute(new FlipItemContext(item, item::setModelId))
                 : flows.execute(new UpdateItemContext(item, change));
         if (result.flowFailed()) {
             throw ModuleOperationException.fromFailure("updateItem", result, null);

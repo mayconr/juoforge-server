@@ -21,7 +21,6 @@ class TemporalSettingsTest {
     void preservesOverrideWhenSettingsAreCombined() {
         var rules = new GamePlaySettings().withTemporal(new Temporal(2.5));
         var updated = rules.withName("test")
-                .withSkills(rules.skills())
                 .withMobile(rules.mobile())
                 .withWorld(rules.world())
                 .withClient(rules.client())
