@@ -5,6 +5,8 @@ import com.github.mayconr.juoserver.game.model.ResistanceType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.mayconr.juoserver.game.item.ItemRequest;
 import com.github.mayconr.juoserver.game.GamePlaySettings;
+import com.github.mayconr.juoserver.game.GamePlaySettings.Player;
+import com.github.mayconr.juoserver.game.GamePlaySettings.Player.Limits;
 import com.github.mayconr.juoserver.game.item.flow.creation.ItemCreationContext;
 import com.github.mayconr.juoserver.game.item.flow.creation.placement.PlaceEquippedItemStep;
 import com.github.mayconr.juoserver.game.item.hold.HeldItem;
@@ -24,6 +26,7 @@ import com.github.mayconr.juoserver.game.model.UOItem;
 import com.github.mayconr.juoserver.game.model.UOItemData;
 import com.github.mayconr.juoserver.game.model.UOMobile;
 import com.github.mayconr.juoserver.game.model.UOMobileData;
+import com.github.mayconr.juoserver.game.model.UONpc;
 import com.github.mayconr.juoserver.game.model.UOPlayer;
 import com.github.mayconr.juoserver.game.model.event.MobileResistancesChanged;
 import com.github.mayconr.juoserver.game.model.event.MobileResistancesChanged.Values;
@@ -196,7 +199,7 @@ class EquipmentResistancesTest {
 
     @Test
     void setterReplacesTotalsAndClampsEachChannelBeforeCheckingForChanges() {
-        var mobile = new UOMobile(new UOMobileData());
+        var mobile = new UOPlayer(new UOMobileData());
         mobiles.setResistance(mobile, ResistanceType.PHYSICAL, -10);
         mobiles.setResistance(mobile, ResistanceType.FIRE, 120);
         mobiles.setResistance(mobile, ResistanceType.COLD, 30);
@@ -243,10 +246,10 @@ class EquipmentResistancesTest {
 
     @Test
     void configuredLimitsApplyToAllResistanceChannels() {
-        var settings = new GamePlaySettings().withMobile(
-                new GamePlaySettings.Mobile("backpack", 2, null, null, 10, 70));
+        var defaults = new GamePlaySettings();
+        var settings = defaults.withPlayer(new Player(new Limits(null, null, null, null, null, null, 10, 70, null, null)));
         WorldMobile configured = new MobileModuleImpl(null, events, storage, settings);
-        var mobile = new UOMobile(new UOMobileData());
+        var mobile = new UOPlayer(new UOMobileData());
         configured.setResistance(mobile, ResistanceType.PHYSICAL, 0);
         configured.setResistance(mobile, ResistanceType.FIRE, 100);
         configured.setResistance(mobile, ResistanceType.COLD, -5);
@@ -256,17 +259,31 @@ class EquipmentResistancesTest {
     }
 
     @Test
+    void npcResistancesIgnoreConfiguredPlayerLimits() {
+        var defaults = new GamePlaySettings();
+        var settings = defaults.withPlayer(new Player(new Limits(null, null, null, null, null, null, 10, 70, null, null)));
+        WorldMobile configured = new MobileModuleImpl(null, events, storage, settings);
+        var npc = new UONpc(new UOMobileData());
+
+        configured.setResistance(npc, ResistanceType.FIRE, 120);
+        configured.setResistance(npc, ResistanceType.COLD, -5);
+
+        assertResistances(npc, 0, 120, -5, 0, 0);
+    }
+
+    @Test
     void resistanceLimitsDefaultWhenOmittedAndSurviveVitalsChanges() throws Exception {
         var mapper = new ObjectMapper();
-        var defaults = mapper.readValue("{}", GamePlaySettings.Mobile.class);
-        assertEquals(0, defaults.minResistance());
-        assertEquals(100, defaults.maxResistance());
-        var custom = mapper.readValue("{\"minResistance\":10,\"maxResistance\":70}", GamePlaySettings.Mobile.class)
-                .withVitals(new GamePlaySettings.Vitals(100));
-        assertEquals(10, custom.minResistance());
-        assertEquals(70, custom.maxResistance());
+        var defaults = mapper.readValue("{}", Player.class);
+        assertEquals(0, defaults.limits().minResistance());
+        assertEquals(100, defaults.limits().maxResistance());
+        var custom = mapper.readValue("{\"limits\":{\"minResistance\":10,\"maxResistance\":70}}", Player.class);
+        var settings = new GamePlaySettings().withPlayer(custom);
+        var updated = settings.withMobile(settings.mobile().withVitals(new GamePlaySettings.Vitals(100)));
+        assertEquals(10, updated.player().limits().minResistance());
+        assertEquals(70, updated.player().limits().maxResistance());
         assertThrows(IllegalArgumentException.class,
-                () -> new GamePlaySettings.Mobile("backpack", 2, null, null, 80, 70));
+                () -> new Limits(null, null, null, null, null, null, 80, 70, null, null));
     }
 
     private void equip(UOMobile mobile, UOItem item) {

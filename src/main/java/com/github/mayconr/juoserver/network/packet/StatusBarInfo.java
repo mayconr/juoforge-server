@@ -2,10 +2,11 @@ package com.github.mayconr.juoserver.network.packet;
 
 import java.nio.charset.StandardCharsets;
 
-import com.github.mayconr.juoserver.game.GamePlaySettings.Mobile;
+import com.github.mayconr.juoserver.game.GamePlaySettings.Player.Limits;
 import com.github.mayconr.juoserver.game.model.Gender;
 import com.github.mayconr.juoserver.game.model.Race;
 import com.github.mayconr.juoserver.game.model.UOMobile;
+import com.github.mayconr.juoserver.game.model.UOPlayer;
 import com.github.mayconr.juoserver.infrastructure.server.AbstractPacket;
 
 import io.netty.buffer.ByteBuf;
@@ -28,15 +29,15 @@ public class StatusBarInfo extends AbstractPacket {
     }
 
     public StatusBarInfo(UOMobile mobile, int weight, int maxWeight) {
-        this(mobile, weight, maxWeight, Mobile.DEFAULT_MAX_RESISTANCE);
+        this(mobile, weight, maxWeight, Limits.DEFAULT_MAX_RESISTANCE);
     }
 
-    public StatusBarInfo(UOMobile mobile, Mobile settings) {
-        this(mobile, mobile.getWeight(), mobile.getMaxWeight(), settings.maxResistance());
+    public StatusBarInfo(UOMobile mobile, Limits limits) {
+        this(mobile, mobile.getWeight(), mobile.getMaxWeight(), limits.maxResistance());
     }
 
-    public StatusBarInfo(UOMobile mobile, int weight, int maxWeight, Mobile settings) {
-        this(mobile, weight, maxWeight, settings.maxResistance());
+    public StatusBarInfo(UOMobile mobile, int weight, int maxWeight, Limits limits) {
+        this(mobile, weight, maxWeight, limits.maxResistance());
     }
 
     private StatusBarInfo(UOMobile mobile, int weight, int maxWeight, int maxResistance) {
@@ -44,7 +45,9 @@ public class StatusBarInfo extends AbstractPacket {
         this.mobile = mobile;
         this.weight = Math.clamp(weight, 0, 0xFFFF);
         this.maxWeight = Math.clamp(maxWeight, 0, 0xFFFF);
-        this.maxResistance = Math.clamp(maxResistance, Short.MIN_VALUE, Short.MAX_VALUE);
+        this.maxResistance = mobile instanceof UOPlayer
+                ? Math.clamp(maxResistance, Short.MIN_VALUE, Short.MAX_VALUE)
+                : Short.MAX_VALUE;
     }
 
     @Override

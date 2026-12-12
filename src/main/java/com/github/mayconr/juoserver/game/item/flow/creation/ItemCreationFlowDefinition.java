@@ -49,7 +49,7 @@ public final class ItemCreationFlowDefinition {
                 .step(new ExecuteOptionsStep())
                 .step(new TemplateLoaderStep(templates.itemByName(), templates.itemByModelId()))
                 .step(new ResolveItemTileDataStep(infra.fileReader()))
-                .step(new ResolveItemUnitWeightStep(new ItemUnitWeightResolver(infra.fileReader())))
+                .step(new ResolveItemUnitWeightStep(new ItemUnitWeightResolver()))
                 .step(new ValidateItemAmountStep())
                 .step(new CreateItemDataStep(infra.serialGenerator()))
                 .step(new ApplyItemQualityStep())

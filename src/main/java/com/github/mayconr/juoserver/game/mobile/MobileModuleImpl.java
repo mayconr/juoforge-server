@@ -91,7 +91,7 @@ public class MobileModuleImpl implements MobileModule {
 
     @Override
     public void setAttribute(UOMobile mobile, MobileAttribute attribute, int value) {
-        var result = flows.execute(new SetAttributeContext(mobile, attribute, value));
+        var result = flows.execute(new SetAttributeContext(mobile, attribute, value, settings.player().limits()));
         if (result.flowFailed()) {
             throw ModuleOperationException.fromFailure("setAttribute", result, null);
         }
@@ -101,10 +101,8 @@ public class MobileModuleImpl implements MobileModule {
     public void setVitals(UOMobile mobile, VitalType type, int max, int value) {
         Objects.requireNonNull(mobile, "Mobile is required");
         Objects.requireNonNull(type, "Vital type is required");
-        int maximum = Math.clamp(max, 0, 0xFFFF);
-        int current = Math.clamp(value, 0, maximum);
         synchronized (mobile) {
-            var result = flows.execute(new SetVitalsContext(mobile, type, maximum, current));
+            var result = flows.execute(new SetVitalsContext(mobile, type, max, value, settings.player().limits()));
             if (result.flowFailed()) {
                 throw ModuleOperationException.fromFailure("setVitals", result, null);
             }
@@ -118,17 +116,21 @@ public class MobileModuleImpl implements MobileModule {
 
     private void updateResistance(UOMobile mobile, ResistanceType type, int value) {
         Objects.requireNonNull(type, "Resistance type is required");
-        var limits = settings.mobile();
-        int boundedValue = Math.clamp(value, limits.minResistance(), limits.maxResistance());
+        int appliedValue = mobile instanceof UOPlayer ? clampPlayerResistance(value) : value;
         Values previous;
         synchronized (mobile) {
-            if (type.getValue(mobile) == boundedValue) {
+            if (type.getValue(mobile) == appliedValue) {
                 return;
             }
             previous = Values.from(mobile);
-            type.setValue(mobile, boundedValue);
+            type.setValue(mobile, appliedValue);
         }
         eventBus.publish(new MobileResistancesChanged(mobile, previous));
+    }
+
+    private int clampPlayerResistance(int value) {
+        var limits = settings.player().limits();
+        return Math.clamp(value, limits.minResistance(), limits.maxResistance());
     }
 
     @Override

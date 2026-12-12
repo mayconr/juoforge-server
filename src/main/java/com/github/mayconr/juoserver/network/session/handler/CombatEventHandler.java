@@ -79,7 +79,7 @@ public final class CombatEventHandler {
         if (session.isPlayer(event.source()) || session.isPlayer(event.target())) {
             packetWriter.enqueue(packets -> {
                 packets.write(new Damage(event.target(), event.totalDamage()));
-                packets.writeAndFlush(new StatusBarInfo(event.target(), session.settings().mobile()));
+                packets.writeAndFlush(new StatusBarInfo(event.target(), session.settings().player().limits()));
             });
         }
     }
@@ -142,7 +142,7 @@ public final class CombatEventHandler {
         }
         packetWriter.enqueue(packets -> {
             if (session.isPlayer(target)) {
-                packets.write(new StatusBarInfo(target, session.settings().mobile()));
+                packets.write(new StatusBarInfo(target, session.settings().player().limits()));
                 packets.write(new DeathScreen(DeathScreenType.RESURRECT));
                 packets.write(new DrawGamePlayer(target));
             }

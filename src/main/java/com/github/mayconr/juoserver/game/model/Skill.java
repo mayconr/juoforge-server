@@ -1,0 +1,72 @@
+package com.github.mayconr.juoserver.game.model;
+
+import lombok.Getter;
+
+@Getter
+public enum Skill {
+
+    ALCHEMY(0),
+    ANATOMY(1),
+    ANIMAL_LORE(2),
+    ITEM_IDENTIFICATION(3),
+    ARMS_LORE(4),
+    PARRYING(5),
+    BEGGING(6),
+    BLACKSMITHY(7),
+    BOWCRAFT_FLETCHING(8),
+    PEACEMAKING(9),
+    CAMPING(10),
+    CARPENTRY(11),
+    CARTOGRAPHY(12),
+    COOKING(13),
+    DETECT_HIDDEN(14),
+    DISCORDANCE(15),
+    EVALUATING_INTELLIGENCE(16),
+    HEALING(17),
+    FISHING(18),
+    FORENSIC_EVALUATION(19),
+    HERDING(20),
+    HIDING(21),
+    PROVOCATION(22),
+    INSCRIPTION(23),
+    LOCKPICKING(24),
+    MAGERY(25),
+    RESISTING_SPELLS(26),
+    TACTICS(27),
+    SNOOPING(28),
+    MUSICIANSHIP(29),
+    POISONING(30),
+    ARCHERY(31),
+    SPIRIT_SPEAK(32),
+    STEALING(33),
+    TAILORING(34),
+    ANIMAL_TAMING(35),
+    TASTE_IDENTIFICATION(36),
+    TINKERING(37),
+    TRACKING(38),
+    VETERINARY(39),
+    SWORDSMANSHIP(40),
+    MACE_FIGHTING(41),
+    FENCING(42),
+    WRESTLING(43),
+    LUMBERJACKING(44),
+    MINING(45),
+    MEDITATION(46),
+    STEALTH(47),
+    REMOVE_TRAP(48),
+    NECROMANCY(49),
+    FOCUS(50),
+    CHIVALRY(51),
+    BUSHIDO(52),
+    NINJITSU(53),
+    SPELLWEAVING(54),
+    MYSTICISM(55),
+    IMBUING(56),
+    THROWING(57);
+
+    private final int id;
+
+    Skill(int id) {
+        this.id = id;
+    }
+}

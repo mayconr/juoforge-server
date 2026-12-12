@@ -6,8 +6,7 @@ import com.github.mayconr.juoserver.infrastructure.flow.AbstractFlowStep;
 import com.github.mayconr.juoserver.infrastructure.flow.StepResult;
 
 /**
- * Moves the model to the next one, or back to the template model when it is already the next one.
- * The current model is read and replaced under the item monitor, so concurrent flips alternate correctly.
+ * Resolves and applies the next model under the item monitor.
  */
 final class FlipItemModelStep extends AbstractFlowStep<FlipItemContext> {
     /** Object info packets (0x1A) identify graphics from 0x4000 onwards as multis instead of items. */
@@ -32,7 +31,7 @@ final class FlipItemModelStep extends AbstractFlowStep<FlipItemContext> {
             if (flipped > maxModelId(item)) {
                 return StepResult.failure("ITEM_FLIP_MODEL", "Flipped model " + flipped + " is out of range");
             }
-            item.setModelId(flipped);
+            context.updateModel(flipped);
             return StepResult.success();
         }
     }

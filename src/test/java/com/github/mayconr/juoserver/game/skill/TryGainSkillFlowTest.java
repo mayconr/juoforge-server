@@ -1,7 +1,14 @@
 package com.github.mayconr.juoserver.game.skill;
 
 import com.github.mayconr.juoserver.game.GamePlaySettings;
-import com.github.mayconr.juoserver.game.model.*;
+import com.github.mayconr.juoserver.game.GamePlaySettings.Mobile.Skills;
+import com.github.mayconr.juoserver.game.GamePlaySettings.Player.Limits;
+import com.github.mayconr.juoserver.game.model.SkillContainer;
+import com.github.mayconr.juoserver.game.model.SkillGainContext;
+import com.github.mayconr.juoserver.game.model.SkillLock;
+import com.github.mayconr.juoserver.game.model.SkillValue;
+import com.github.mayconr.juoserver.game.model.UONpc;
+import com.github.mayconr.juoserver.game.model.UOPlayer;
 import com.github.mayconr.juoserver.game.model.event.SkillGained;
 import com.github.mayconr.juoserver.infrastructure.eventbus.EventBus;
 import com.github.mayconr.juoserver.infrastructure.rng.RNG;
@@ -17,8 +24,8 @@ import static org.mockito.Mockito.*;
 class TryGainSkillFlowTest {
     private final RNG rng = mock(RNG.class);
     private final EventBus events = mock(EventBus.class);
-    private final UOMobile mobile = mock(UOMobile.class);
-    private final SkillGainCalculator calculator = new SkillGainCalculator(new GamePlaySettings().skills());
+    private final UOPlayer mobile = mock(UOPlayer.class);
+    private final SkillGainCalculator calculator = new SkillGainCalculator(new Skills(), new Limits());
     private final SkillModuleImpl module = createModule();
 
     private SkillModuleImpl createModule() {
@@ -30,6 +37,13 @@ class TryGainSkillFlowTest {
         result.initialize(new com.github.mayconr.juoserver.game.world.context.DefaultModuleContext(
                 new com.github.mayconr.juoserver.game.world.context.DefaultFlowFacade(registry)));
         return result;
+    }
+
+    @Test
+    void ignoresNpcBeforeReadingSkillsOrRolling() {
+        var npc = mock(UONpc.class);
+        module.tryGain(npc, 1, 100, SkillGainContext.empty());
+        verifyNoInteractions(npc, rng, events);
     }
 
     @Test
@@ -120,10 +134,10 @@ class TryGainSkillFlowTest {
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(doubles = {0, 15, 29.99, 30, 50, 90})
     void beginnerBonusAppliesOnlyBelowThirtyThroughTheFlow(double initialBase) {
-        var defaults = new GamePlaySettings().skills();
-        var withoutBonus = new GamePlaySettings.Skills(
-                defaults.minGainChance(), defaults.maxGainChance(), defaults.balanceOffset(),
-                defaults.cap(), 1.0, defaults.beginnerGainThreshold(), defaults.baseGain());
+        var defaults = new GamePlaySettings().mobile().skills();
+        var withoutBonus = new Skills(
+                defaults.minGainChance(), defaults.balanceOffset(), 1.0,
+                defaults.beginnerGainThreshold(), defaults.baseGain());
         var skill = prepare(initialBase, 100, SkillLock.UP);
         when(rng.roll(anyDouble())).thenReturn(true);
 
@@ -132,7 +146,7 @@ class TryGainSkillFlowTest {
 
         skill.setBase(initialBase);
         var flow = com.github.mayconr.juoserver.game.skill.flow.gain.TryGainSkillFlowDefinition.build(
-                new SkillGainCalculator(withoutBonus), rng, events);
+                new SkillGainCalculator(withoutBonus, new Limits()), rng, events);
         var result = flow.execute(new com.github.mayconr.juoserver.game.skill.flow.gain.TryGainSkillContext(
                 mobile, 1, 100, SkillGainContext.empty()));
         assertTrue(result.flowSucceeded());

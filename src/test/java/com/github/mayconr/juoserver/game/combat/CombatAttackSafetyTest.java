@@ -1,6 +1,6 @@
 package com.github.mayconr.juoserver.game.combat;
 
-import com.github.mayconr.juoserver.game.GamePlaySettings.Player.Status;
+import com.github.mayconr.juoserver.game.GamePlaySettings.Player.Limits;
 import com.github.mayconr.juoserver.game.combat.flow.execution.CombatExecutionContext;
 import com.github.mayconr.juoserver.game.combat.flow.execution.CombatExecutionFlow;
 import com.github.mayconr.juoserver.game.combat.flow.execution.damage.ApplyDamageStep;
@@ -60,7 +60,7 @@ class CombatAttackSafetyTest {
         var flows = mock(ModuleContext.FlowFacade.class);
         when(flows.execute(any(CombatExecutionContext.class)))
                 .thenAnswer(invocation -> flow.execute(invocation.getArgument(0)));
-        var module = module(flows, new CombatModuleImpl(new Status(60), mock(WorldStorage.class)));
+        var module = module(flows, new CombatModuleImpl(new Limits(null, 60, null, null, null, null, null, null, null, null), mock(WorldStorage.class)));
         var registry = (CombatSessionRegistry) TestFields.getField(module, "registry");
         registry.register(new CombatSession(UUID.randomUUID(), attacker, target, new CombatSession.PhysicalTrigger()));
         events.register(MobileMoved.class, module::onMobileMoved);
@@ -103,7 +103,7 @@ class CombatAttackSafetyTest {
     }
 
     private CombatModuleImpl module(ModuleContext.FlowFacade flows) {
-        return module(flows, new CombatModuleImpl(new Status(), mock(WorldStorage.class)));
+        return module(flows, new CombatModuleImpl(new Limits(), mock(WorldStorage.class)));
     }
 
     private CombatModuleImpl module(ModuleContext.FlowFacade flows, CombatModuleImpl module) {

@@ -1,7 +1,7 @@
 package com.github.mayconr.juoserver.game.combat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.mayconr.juoserver.game.GamePlaySettings.Player.Status;
+import com.github.mayconr.juoserver.game.GamePlaySettings.Player.Limits;
 import com.github.mayconr.juoserver.game.combat.flow.execution.CombatType;
 import com.github.mayconr.juoserver.game.damage.shared.CalculateDamageContext;
 import com.github.mayconr.juoserver.game.damage.shared.CalculateDamageContext.DamageRequest;
@@ -69,7 +69,7 @@ class WeaponDamageTest {
         when(items.get(weapon.getSerialId())).thenReturn(Optional.of(weapon));
         var storage = mock(WorldStorage.class);
         when(storage.items()).thenReturn(items);
-        WorldCombat combat = new CombatModuleImpl(new Status(), storage);
+        WorldCombat combat = new CombatModuleImpl(new Limits(), storage);
 
         var context = mock(CalculateDamageContext.class);
         when(context.damageRequest()).thenReturn(

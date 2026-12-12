@@ -16,6 +16,13 @@ public final class ValidateSetSkillStep extends AbstractFlowStep<SetSkillContext
         if (!Double.isFinite(context.getValue())) {
             return StepResult.failure("INVALID_SKILL_VALUE", "Skill value must be finite");
         }
+        var cap = context.getConfiguredCap();
+        if (cap != null && (!Double.isFinite(cap) || cap < 0)) {
+            return StepResult.failure("INVALID_SKILL_CAP", "The configured skill cap must be finite and nonnegative");
+        }
+        if (cap != null && (context.getValue() < 0 || context.getValue() > cap)) {
+            return StepResult.failure("INVALID_SKILL_VALUE", "The skill value must be between zero and the configured cap");
+        }
         return StepResult.success();
     }
 }

@@ -8,7 +8,6 @@ import java.util.Objects;
 public record GamePlaySettings(
         String name,
         GameLoop gameLoop,
-        Skills skills,
         Mobile mobile,
         World world,
         Files files,
@@ -22,41 +21,40 @@ public record GamePlaySettings(
         Player player
 ) {
     public GamePlaySettings {
+        player = player == null ? new Player(null) : player;
         ui = ui == null ? new Ui() : ui;
         temporal = temporal == null ? new Temporal() : temporal;
         items = items == null ? new Items() : items;
         accessLevel = accessLevel == null ? new AccessLevel() : accessLevel;
-        player = player == null ? new Player() : player;
     }
 
-    public GamePlaySettings(String name, GameLoop gameLoop, Skills skills, Mobile mobile, World world,
+    public GamePlaySettings(String name, GameLoop gameLoop, Mobile mobile, World world,
                             Files files, Client client, Economy economy, Ai ai, Ui ui, Temporal temporal,
                             Items items, AccessLevel accessLevel) {
-        this(name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel,
-                new Player());
+        this(name, gameLoop, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, null);
     }
 
-    public GamePlaySettings(String name, GameLoop gameLoop, Skills skills, Mobile mobile, World world,
+    public GamePlaySettings(String name, GameLoop gameLoop, Mobile mobile, World world,
                             Files files, Client client, Economy economy, Ai ai, Ui ui, Temporal temporal, Items items) {
-        this(name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, items, new AccessLevel());
+        this(name, gameLoop, mobile, world, files, client, economy, ai, ui, temporal, items, new AccessLevel());
     }
 
     /** Retains the constructor used before item settings were introduced. */
-    public GamePlaySettings(String name, GameLoop gameLoop, Skills skills, Mobile mobile, World world,
+    public GamePlaySettings(String name, GameLoop gameLoop, Mobile mobile, World world,
                             Files files, Client client, Economy economy, Ai ai, Ui ui, Temporal temporal) {
-        this(name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, new Items());
+        this(name, gameLoop, mobile, world, files, client, economy, ai, ui, temporal, new Items());
     }
 
     /** Retains the constructor used before temporal settings were introduced. */
-    public GamePlaySettings(String name, GameLoop gameLoop, Skills skills, Mobile mobile, World world,
+    public GamePlaySettings(String name, GameLoop gameLoop, Mobile mobile, World world,
                             Files files, Client client, Economy economy, Ai ai, Ui ui) {
-        this(name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, new Temporal());
+        this(name, gameLoop, mobile, world, files, client, economy, ai, ui, new Temporal());
     }
 
     /** Retains the constructor used before UI settings were introduced. */
-    public GamePlaySettings(String name, GameLoop gameLoop, Skills skills, Mobile mobile,
+    public GamePlaySettings(String name, GameLoop gameLoop, Mobile mobile,
                             World world, Files files, Client client, Economy economy, Ai ai) {
-        this(name, gameLoop, skills, mobile, world, files, client, economy, ai, new Ui());
+        this(name, gameLoop, mobile, world, files, client, economy, ai, new Ui());
     }
 
     public record Ui(double defaultGumpTimeoutSeconds) {
@@ -92,21 +90,21 @@ public record GamePlaySettings(
     public GamePlaySettings withUi(Ui ui) {
         Objects.requireNonNull(ui, "ui is required");
         return new GamePlaySettings(
-                name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
+                name, gameLoop, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
         );
     }
 
     public GamePlaySettings withTemporal(Temporal temporal) {
         Objects.requireNonNull(temporal, "temporal is required");
         return new GamePlaySettings(
-                name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
+                name, gameLoop, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
         );
     }
 
     public GamePlaySettings withItems(Items items) {
         Objects.requireNonNull(items, "items is required");
         return new GamePlaySettings(
-                name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
+                name, gameLoop, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
         );
     }
 
@@ -130,40 +128,8 @@ public record GamePlaySettings(
     public GamePlaySettings withAccessLevel(AccessLevel accessLevel) {
         Objects.requireNonNull(accessLevel, "accessLevel is required");
         return new GamePlaySettings(
-                name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
+                name, gameLoop, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
         );
-    }
-
-    public GamePlaySettings withPlayer(Player player) {
-        Objects.requireNonNull(player, "player is required");
-        return new GamePlaySettings(
-                name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
-        );
-    }
-
-    public record Player(Status status) {
-        public Player() {
-            this(new Status());
-        }
-
-        public Player {
-            status = status == null ? new Status() : status;
-        }
-
-        public record Status(Integer maxDexterity) {
-            public static final int DEFAULT_MAX_DEXTERITY = 100;
-
-            public Status() {
-                this(DEFAULT_MAX_DEXTERITY);
-            }
-
-            public Status {
-                maxDexterity = maxDexterity == null ? DEFAULT_MAX_DEXTERITY : maxDexterity;
-                if (maxDexterity < 0) {
-                    throw new IllegalArgumentException("player.status.maxDexterity must be non-negative");
-                }
-            }
-        }
     }
 
     /** Item rules. */
@@ -232,7 +198,6 @@ public record GamePlaySettings(
     /** Default gameplay rules; server timing and data files are supplied by WorldConfigurator. */
     public GamePlaySettings() {
         this("DEFAULT", null,
-                new Skills(0.0, 0.5, 50, 100, 100, 30.0, 0.00113654),
                 new Mobile("backpack", 2), new World(new Visibility(24), null),
                 null, new Client(List.of(ClientFeatureFlag.AOS)), new Economy("gold_coin"), null);
     }
@@ -240,53 +205,95 @@ public record GamePlaySettings(
     public GamePlaySettings withName(String name) {
         Objects.requireNonNull(name, "name is required");
         return new GamePlaySettings(
-                name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
-        );
-    }
-
-    public GamePlaySettings withSkills(Skills skills) {
-        Objects.requireNonNull(skills, "skills is required");
-        return new GamePlaySettings(
-                name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
+                name, gameLoop, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
         );
     }
 
     public GamePlaySettings withMobile(Mobile mobile) {
         Objects.requireNonNull(mobile, "mobile is required");
         return new GamePlaySettings(
-                name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
+                name, gameLoop, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
         );
     }
 
     public GamePlaySettings withWorld(World world) {
         Objects.requireNonNull(world, "world is required");
         return new GamePlaySettings(
-                name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
+                name, gameLoop, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
         );
     }
 
     public GamePlaySettings withClient(Client client) {
         Objects.requireNonNull(client, "client is required");
         return new GamePlaySettings(
-                name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
+                name, gameLoop, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
         );
     }
 
     public GamePlaySettings withEconomy(Economy economy) {
         Objects.requireNonNull(economy, "economy is required");
         return new GamePlaySettings(
-                name, gameLoop, skills, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
+                name, gameLoop, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
         );
     }
 
+    public GamePlaySettings withPlayer(Player player) {
+        Objects.requireNonNull(player, "player is required");
+        return new GamePlaySettings(
+                name, gameLoop, mobile, world, files, client, economy, ai, ui, temporal, items, accessLevel, player
+        );
+    }
+
+    public record Player(Limits limits) {
+        public Player {
+            limits = limits == null ? new Limits() : limits;
+        }
+
+        /** Absolute gameplay limits for player characters. */
+        public record Limits(
+                Integer maxStrength, Integer maxDexterity, Integer maxIntelligence,
+                Integer maxHitpoints, Integer maxStamina, Integer maxMana,
+                Integer minResistance, Integer maxResistance, Double maxSkill, Double maxSkillGainChance
+        ) {
+            private static final int DEFAULT_MAXIMUM = 100;
+            public static final int DEFAULT_MAX_RESISTANCE = 100;
+
+            public Limits() {
+                this(null, null, null, null, null, null, null, null, null, null);
+            }
+
+            public Limits {
+                maxStrength = resolveMaximum("maxStrength", maxStrength, Integer.MAX_VALUE);
+                maxDexterity = resolveMaximum("maxDexterity", maxDexterity, Integer.MAX_VALUE);
+                maxIntelligence = resolveMaximum("maxIntelligence", maxIntelligence, Integer.MAX_VALUE);
+                maxHitpoints = resolveMaximum("maxHitpoints", maxHitpoints, 0xFFFF);
+                maxStamina = resolveMaximum("maxStamina", maxStamina, 0xFFFF);
+                maxMana = resolveMaximum("maxMana", maxMana, 0xFFFF);
+                minResistance = minResistance == null ? 0 : minResistance;
+                maxResistance = maxResistance == null ? DEFAULT_MAX_RESISTANCE : maxResistance;
+                if (minResistance > maxResistance) {
+                    throw new IllegalArgumentException("player.limits.minResistance must not exceed maxResistance");
+                }
+                maxSkill = maxSkill == null ? 100.0 : maxSkill;
+                maxSkillGainChance = maxSkillGainChance == null ? 0.5 : maxSkillGainChance;
+            }
+
+            private static int resolveMaximum(String name, Integer maximum, int upperBound) {
+                int value = maximum == null ? DEFAULT_MAXIMUM : maximum;
+                if (value < 0 || value > upperBound) {
+                    throw new IllegalArgumentException("player.limits." + name + " must be between 0 and " + upperBound);
+                }
+                return value;
+            }
+        }
+    }
+
     public record Mobile(String backpackItem, Integer mountRange, CarryWeight carryWeight, Vitals vitals,
-                         Integer minResistance, Integer maxResistance) {
+                         Skills skills) {
         public static final int DEFAULT_MOUNT_RANGE = 2;
-        public static final int DEFAULT_MIN_RESISTANCE = 0;
-        public static final int DEFAULT_MAX_RESISTANCE = 100;
 
         public Mobile(String backpackItem, Integer mountRange, CarryWeight carryWeight, Vitals vitals) {
-            this(backpackItem, mountRange, carryWeight, vitals, null, null);
+            this(backpackItem, mountRange, carryWeight, vitals, null);
         }
 
         public Mobile(String backpackItem, Integer mountRange) {
@@ -299,15 +306,16 @@ public record GamePlaySettings(
 
         public Mobile withVitals(Vitals vitals) {
             Objects.requireNonNull(vitals, "vitals is required");
-            return new Mobile(backpackItem, mountRange, carryWeight, vitals, minResistance, maxResistance);
+            return new Mobile(backpackItem, mountRange, carryWeight, vitals, skills);
+        }
+
+        public Mobile withSkills(Skills skills) {
+            Objects.requireNonNull(skills, "skills is required");
+            return new Mobile(backpackItem, mountRange, carryWeight, vitals, skills);
         }
 
         public Mobile {
-            minResistance = minResistance == null ? DEFAULT_MIN_RESISTANCE : minResistance;
-            maxResistance = maxResistance == null ? DEFAULT_MAX_RESISTANCE : maxResistance;
-            if (minResistance > maxResistance) {
-                throw new IllegalArgumentException("mobile.minResistance must not exceed mobile.maxResistance");
-            }
+            skills = skills == null ? new Skills() : skills;
             vitals = vitals == null ? new Vitals(100) : vitals;
             mountRange = mountRange == null ? DEFAULT_MOUNT_RANGE : mountRange;
             carryWeight = carryWeight == null ? new CarryWeight() : carryWeight;
@@ -315,7 +323,27 @@ public record GamePlaySettings(
                 throw new IllegalArgumentException("mobile.mountRange must not be negative");
             }
         }
+
+        /** Skill progression rules for player characters only. */
+        public record Skills(
+                double minGainChance,
+                int balanceOffset,
+                double beginnerGainMultiplier,
+                double beginnerGainThreshold,
+                double baseGain
+        ) {
+            public Skills() {
+                this(0.0, 50, 100, 30.0, 0.00113654);
+            }
+
+            public Skills {
+                if (!Double.isFinite(baseGain) || baseGain <= 0) {
+                    throw new IllegalArgumentException("mobile.skills.baseGain must be finite and positive");
+                }
+            }
+        }
     }
+
     public record CarryWeight(Integer baseCapacity, Double capacityPerStrength) {
         public static final int DEFAULT_BASE_CAPACITY = 20;
         public static final double DEFAULT_CAPACITY_PER_STRENGTH = 0.6;
@@ -330,6 +358,7 @@ public record GamePlaySettings(
                     ? DEFAULT_CAPACITY_PER_STRENGTH : capacityPerStrength;
         }
     }
+    /** Regeneration saturation for all mobiles. */
     public record Vitals(int saturationFactor) {}
     public record GameLoop(int tps) {}
     public record Ai(double updateIntervalSeconds) {
@@ -339,22 +368,6 @@ public record GamePlaySettings(
             }
         }
     }
-    public record Skills(
-            double minGainChance,
-            double maxGainChance,
-            int balanceOffset,
-            double cap,
-            double beginnerGainMultiplier,
-            double beginnerGainThreshold,
-            double baseGain
-    ) {
-        public Skills {
-            if (!Double.isFinite(baseGain) || baseGain <= 0) {
-                throw new IllegalArgumentException("skills.baseGain must be finite and positive");
-            }
-        }
-    }
-
     public record World(Visibility visibility, Interaction interaction) {}
     public record Visibility(int range) {}
     public record Interaction(MoveItem moveItem) {}

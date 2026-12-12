@@ -22,9 +22,9 @@ public class BuildInitialSkillsStep extends AbstractFlowStep<PlayerCreationConte
         var c = context.getCharacter();
 
         // TODO validate supported skills
-        var skills = Map.of(c.getSkill1(), SkillValue.of(c.getSkill1(), c.getSkill1Value(), settings.skills().cap()),
-                c.getSkill2(), SkillValue.of(c.getSkill2(), c.getSkill2Value(), settings.skills().cap()),
-                c.getSkill3(), SkillValue.of(c.getSkill3(), c.getSkill3Value(), settings.skills().cap()));
+        var skills = Map.of(c.getSkill1(), SkillValue.of(c.getSkill1(), c.getSkill1Value(), settings.player().limits().maxSkill()),
+                c.getSkill2(), SkillValue.of(c.getSkill2(), c.getSkill2Value(), settings.player().limits().maxSkill()),
+                c.getSkill3(), SkillValue.of(c.getSkill3(), c.getSkill3Value(), settings.player().limits().maxSkill()));
 
         context.setSkills(skills);
         return StepResult.success();

@@ -5,12 +5,15 @@ import com.github.mayconr.juoserver.game.model.SkillGainContext;
 import com.github.mayconr.juoserver.game.model.SkillValue;
 import com.github.mayconr.juoserver.game.model.UOMobile;
 import com.github.mayconr.juoserver.game.model.UOPlayer;
+import com.github.mayconr.juoserver.game.skill.flow.setall.SetAllSkillsContext;
 import com.github.mayconr.juoserver.game.skill.flow.start.StartSkillActionContext;
 import com.github.mayconr.juoserver.game.skill.flow.stop.StopSkillActionContext;
 import com.github.mayconr.juoserver.game.skill.flow.update.UpdateSkillActionsContext;
 import com.github.mayconr.juoserver.game.skill.flow.use.UseSkillContext;
 import com.github.mayconr.juoserver.game.skill.flow.gain.TryGainSkillContext;
 import com.github.mayconr.juoserver.game.world.context.ModuleContext;
+import com.github.mayconr.juoserver.infrastructure.eventbus.EventBus;
+import com.github.mayconr.juoserver.infrastructure.flow.Flow;
 import lombok.RequiredArgsConstructor;
 import com.github.mayconr.juoserver.game.skill.flow.lock.SendSkillsLockContext;
 import com.github.mayconr.juoserver.game.world.ModuleOperationException;
@@ -21,6 +24,7 @@ import com.github.mayconr.juoserver.game.model.event.message.MessageContent;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.github.mayconr.juoserver.game.skill.flow.set.SetSkillContext;
+import com.github.mayconr.juoserver.game.skill.flow.set.SetSkillFlowDefinition;
 import com.github.mayconr.juoserver.game.skill.flow.swings.SetSkillSwingCountContext;
 
 import static java.util.Objects.requireNonNull;
@@ -110,10 +114,49 @@ public class SkillModuleImpl implements SkillModule {
 
     @Override
     public void setSkill(UOPlayer player, int skillId, double value) {
-        requireNonNull(player, "Player is required");
-        var result = flows.execute(new SetSkillContext(player, skillId, value));
+        setSkill(new SetSkillContext(requireNonNull(player, "Player is required"), skillId, value));
+    }
+
+    @Override
+    public SkillValue setSkill(UOPlayer player, int skillId, double value, double configuredCap) {
+        return setSkill(new SetSkillContext(requireNonNull(player, "Player is required"), skillId, value, configuredCap));
+    }
+
+    private SkillValue setSkill(SetSkillContext context) {
+        var result = flows.execute(context);
         if (result.flowFailed()) {
             throw ModuleOperationException.fromFailure("setSkill", result, null);
+        }
+        return context.result();
+    }
+
+    @Override
+    public void setAllSkills(UOPlayer player, SkillLimit limit) {
+        requireNonNull(player, "Player is required");
+        requireNonNull(limit, "Skill limit is required");
+        var result = flows.execute(new SetAllSkillsContext(player, limit));
+        if (result.flowFailed()) {
+            throw ModuleOperationException.fromFailure("setAllSkills", result, null);
+        }
+    }
+
+    @Override
+    public Flow<SetSkillContext> createSetSkillFlow(EventBus events) {
+        return SetSkillFlowDefinition.build(events, this::writeSkill);
+    }
+
+    private SkillValue writeSkill(SetSkillContext context) {
+        var skills = context.getPlayer().getSkills();
+        synchronized (skills) {
+            int id = context.getSkillId();
+            double value = context.getValue();
+            var cap = context.getConfiguredCap();
+            var skill = cap == null ? skills.get(id) : skills.getOrCreate(id, cap);
+            if (cap != null && skill.getCap() < value) {
+                skill.setCap(value);
+            }
+            skill.setBase(value);
+            return SkillValue.of(skill);
         }
     }
 
@@ -133,8 +176,11 @@ public class SkillModuleImpl implements SkillModule {
 
     @Override
     public void tryGain(UOMobile mobile, int skillId, double trainingIntensity, SkillGainContext context) {
+        if (!(mobile instanceof UOPlayer player)) {
+            return;
+        }
         var result = flows.execute(new TryGainSkillContext(
-                mobile, skillId, trainingIntensity, context));
+                player, skillId, trainingIntensity, context));
         if (result.flowFailed()) {
             throw ModuleOperationException.fromFailure("tryGain", result, null);
         }

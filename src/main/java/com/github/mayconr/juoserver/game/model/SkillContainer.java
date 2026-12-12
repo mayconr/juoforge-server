@@ -26,6 +26,10 @@ public class SkillContainer {
         return skillMap.computeIfAbsent(id, SkillValue::zero);
     }
 
+    public SkillValue getOrCreate(int id, double cap) {
+        return skillMap.computeIfAbsent(id, key -> SkillValue.of(key, 0, cap));
+    }
+
     public double getEffectiveValue(int id) {
         var skill = skillMap.get(id);
         return skill == null ? 0.0 : skill.getValue();

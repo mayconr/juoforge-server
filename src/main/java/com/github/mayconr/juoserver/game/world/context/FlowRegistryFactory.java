@@ -147,6 +147,8 @@ import com.github.mayconr.juoserver.game.skill.flow.lock.SendSkillsLockContext;
 import com.github.mayconr.juoserver.game.skill.flow.lock.SendSkillsLockFlowDefinition;
 import com.github.mayconr.juoserver.game.skill.flow.set.SetSkillContext;
 import com.github.mayconr.juoserver.game.skill.flow.set.SetSkillFlowDefinition;
+import com.github.mayconr.juoserver.game.skill.flow.setall.SetAllSkillsContext;
+import com.github.mayconr.juoserver.game.skill.flow.setall.SetAllSkillsFlowDefinition;
 import com.github.mayconr.juoserver.game.skill.flow.use.UseSkillFlowDefinition;
 import com.github.mayconr.juoserver.game.skill.flow.start.StartSkillActionContext;
 import com.github.mayconr.juoserver.game.skill.flow.start.StartSkillActionFlowDefinition;
@@ -245,7 +247,7 @@ public class FlowRegistryFactory {
         FlowRegistry registry = new DefaultFlowRegistry();
         registry.register(TryGainSkillFlowDefinition.class.getSimpleName(),
                 TryGainSkillFlowDefinition.build(
-                        new SkillGainCalculator(infra.settings().skills()),
+                        new SkillGainCalculator(infra.settings().mobile().skills(), infra.settings().player().limits()),
                         infra.rng(), infra.eventBus()),
                 TryGainSkillContext.class);
         registry.register(SetAttributeFlowDefinition.class.getSimpleName(),
@@ -263,7 +265,10 @@ public class FlowRegistryFactory {
                 RegionTransitionFlowDefinition.build(infra.regionSystem(), infra.eventBus(), modules.region(), modules.ai(), modules.mobile()),
                 RegionTransitionContext.class);
         registry.register(SetSkillFlowDefinition.class.getSimpleName(),
-                SetSkillFlowDefinition.build(infra.eventBus()), SetSkillContext.class);
+                modules.skill().createSetSkillFlow(infra.eventBus()), SetSkillContext.class);
+        registry.register(SetAllSkillsFlowDefinition.class.getSimpleName(),
+                SetAllSkillsFlowDefinition.build(modules.skill(), infra.eventBus(), infra.settings().player().limits().maxSkill()),
+                SetAllSkillsContext.class);
         registry.register(SendSkillsLockFlowDefinition.class.getSimpleName(),
                 SendSkillsLockFlowDefinition.build(infra.eventBus()), SendSkillsLockContext.class);
         registry.register(TooltipFlowDefinition.class.getSimpleName(),

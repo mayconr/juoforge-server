@@ -36,7 +36,6 @@ class ItemSettingsTest {
         var quality = new ItemQuality(10, 120, -50, 300);
         var rules = new GamePlaySettings().withItems(new Items(quality));
         var updated = rules.withName("test")
-                .withSkills(rules.skills())
                 .withMobile(rules.mobile())
                 .withWorld(rules.world())
                 .withClient(rules.client())

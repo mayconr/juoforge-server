@@ -38,6 +38,11 @@ public class Panel extends TooltipElement implements Sized, Alignable {
         this.content = content;
     }
 
+    /** Returns the panel layout inset applied when a background is present. */
+    public static int contentPadding(Integer gumpPicId) {
+        return gumpPicId != null ? 10 : 0;
+    }
+
     @Override
     public Panel top() {
         if (!(content instanceof Sized)) {
@@ -124,8 +129,7 @@ public class Panel extends TooltipElement implements Sized, Alignable {
         layoutWidth = Math.max(0, ctx.width());
         layoutHeight = Math.max(0, ctx.height());
 
-        // padding
-        int padding = gumPicId != null ? 10 : 0;
+        int padding = contentPadding(gumPicId);
 
         LayoutContext inner =
                 ctx.child(x + padding, y + padding,
